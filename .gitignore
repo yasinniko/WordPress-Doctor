@@ -1,0 +1,24 @@
+# OS noise
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editors
+.idea/
+.vscode/
+*.sublime-*
+*.swp
+
+# Local scratch
+/tmp/
+*.local.php
+
+# NOTE (binary assets):
+# The initial source import used a text-only GitHub API channel, so binary
+# assets (assets/fonts/*.woff2, languages/*.mo, tests/evidence/screenshots/*.png)
+# are NOT in this repository yet. Restore them with:
+#
+#   bash scripts/restore-binaries.sh /path/to/wp-doctor-toolkit-1.0.0-rc.1-source.tar.gz
+#   # or: ... /path/to/wp-doctor-toolkit-1.0.0-rc.1.zip /path/to/...-source.tar.gz
+#
+# (SHA-256 verified). See docs/BINARY-ASSETS.md for details.
