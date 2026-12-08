@@ -1,7 +1,6 @@
 # OS noise
 .DS_Store
 Thumbs.db
-desktop.ini
 
 # Editors
 .idea/
@@ -12,6 +11,9 @@ desktop.ini
 # Local scratch
 /tmp/
 *.local.php
+
+# Test runner cache
+.phpunit.result.cache
 
 # NOTE (binary assets):
 # The initial source import used a text-only GitHub API channel, so binary
