@@ -1,0 +1,254 @@
+/**
+ * وردپرس‌پزشک — استایل مدیریتی
+ * طراحی مبتنی بر توکن‌ها؛ کاملاً RTL با CSS Logical Properties؛ بدون CDN.
+ */
+
+:root {
+	/* رنگ‌های پایه — تم پزشکی آرام */
+	--wpdt-bg: #f6f8f9;
+	--wpdt-surface: #ffffff;
+	--wpdt-ink: #1d2b32;
+	--wpdt-ink-soft: #51636d;
+	--wpdt-primary: #0f766e;
+	--wpdt-primary-ink: #ffffff;
+	--wpdt-primary-soft: #e6f2f1;
+	--wpdt-border: #dbe5e8;
+	--wpdt-radius: 10px;
+	--wpdt-radius-sm: 6px;
+	--wpdt-shadow: 0 1px 2px rgba(16, 42, 51, 0.06);
+
+	/* شدت‌ها */
+	--wpdt-sev-critical: #b42318;
+	--wpdt-sev-critical-bg: #fee4e2;
+	--wpdt-sev-high: #b54708;
+	--wpdt-sev-high-bg: #fef0c7;
+	--wpdt-sev-medium: #065986;
+	--wpdt-sev-medium-bg: #d1e9f9;
+	--wpdt-sev-low: #4d7c0f;
+	--wpdt-sev-low-bg: #ecfbe3;
+	--wpdt-sev-info: #475467;
+	--wpdt-sev-info-bg: #f1f5f9;
+
+	--wpdt-ok: #067647;
+	--wpdt-ok-bg: #e7f6ee;
+	--wpdt-warn: #b54708;
+	--wpdt-warn-bg: #fef0c7;
+	--wpdt-error: #b42318;
+	--wpdt-error-bg: #fee4e2;
+}
+
+/* فونت محلی وزیرمتن از پوشهٔ افزونه بارگذاری می‌شود (fonts/vazirmatn.css). */
+
+.wpdt-wrap {
+	direction: rtl;
+	text-align: right;
+	font-family: 'Vazirmatn', Tahoma, 'Segoe UI', sans-serif;
+	color: var(--wpdt-ink);
+	max-width: 1100px;
+}
+
+.wpdt-h1 {
+	font-size: 1.45rem;
+	font-weight: 700;
+	margin: 0.5em 0 1em;
+}
+
+.wpdt-card {
+	background: var(--wpdt-surface);
+	border: 1px solid var(--wpdt-border);
+	border-radius: var(--wpdt-radius);
+	box-shadow: var(--wpdt-shadow);
+	padding: 20px;
+	margin-block-end: 16px;
+}
+
+.wpdt-card-title {
+	font-size: 1.05rem;
+	font-weight: 700;
+	margin: 0 0 12px;
+	color: var(--wpdt-ink);
+}
+
+.wpdt-muted { color: var(--wpdt-ink-soft); }
+.wpdt-empty { color: var(--wpdt-ink-soft); padding: 8px 0; }
+
+/* شبکه‌ها */
+.wpdt-grid { display: grid; gap: 12px; margin-block-end: 16px; }
+.wpdt-grid-2 { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+.wpdt-grid-4 { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+
+/* کارت آماری */
+.wpdt-stat {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	padding: 16px;
+}
+.wpdt-stat-label { font-size: 0.85rem; color: var(--wpdt-ink-soft); }
+.wpdt-stat-value { font-size: 1.2rem; font-weight: 700; color: var(--wpdt-primary); }
+
+/* جدول‌ها */
+.wpdt-table {
+	width: 100%;
+	border-collapse: collapse;
+	margin-block: 8px;
+}
+.wpdt-table th,
+.wpdt-table td {
+	padding: 8px 10px;
+	border-block-end: 1px solid var(--wpdt-border);
+	text-align: start;
+	vertical-align: top;
+}
+.wpdt-table thead th { font-weight: 700; background: var(--wpdt-primary-soft); }
+.wpdt-table tbody tr:hover { background: #fafcfc; }
+
+/* برچسب‌ها */
+.wpdt-badge {
+	display: inline-block;
+	padding: 2px 10px;
+	border-radius: 999px;
+	font-size: 0.78rem;
+	font-weight: 600;
+	margin-inline-end: 6px;
+	border: 1px solid transparent;
+	white-space: nowrap;
+}
+.wpdt-sev-critical { background: var(--wpdt-sev-critical-bg); color: var(--wpdt-sev-critical); border-color: var(--wpdt-sev-critical); }
+.wpdt-sev-high { background: var(--wpdt-sev-high-bg); color: var(--wpdt-sev-high); border-color: var(--wpdt-sev-high); }
+.wpdt-sev-medium { background: var(--wpdt-sev-medium-bg); color: var(--wpdt-sev-medium); border-color: var(--wpdt-sev-medium); }
+.wpdt-sev-low { background: var(--wpdt-sev-low-bg); color: var(--wpdt-sev-low); border-color: var(--wpdt-sev-low); }
+.wpdt-sev-info { background: var(--wpdt-sev-info-bg); color: var(--wpdt-sev-info); border-color: var(--wpdt-sev-info); }
+.wpdt-status-ok { background: var(--wpdt-ok-bg); color: var(--wpdt-ok); }
+.wpdt-status-unknown { background: var(--wpdt-sev-info-bg); color: var(--wpdt-sev-info); }
+.wpdt-status-error { background: var(--wpdt-error-bg); color: var(--wpdt-error); }
+.wpdt-status-skipped, .wpdt-status-insufficient { background: var(--wpdt-sev-info-bg); color: var(--wpdt-sev-info); }
+.wpdt-cls-confirmed { background: var(--wpdt-error-bg); color: var(--wpdt-error); }
+.wpdt-cls-probable { background: var(--wpdt-sev-high-bg); color: var(--wpdt-sev-high); }
+.wpdt-cls-informational { background: var(--wpdt-sev-info-bg); color: var(--wpdt-sev-info); }
+.wpdt-cls-insufficient_evidence { background: #f4f3f6; color: #595959; }
+
+/* نوار شدت‌ها */
+.wpdt-sevbar { display: flex; flex-wrap: wrap; gap: 8px; margin-block: 10px; }
+.wpdt-sev-item { padding: 4px 12px; border-radius: var(--wpdt-radius-sm); font-weight: 600; }
+
+/* فرم‌ها */
+.wpdt-fieldset { border: 1px solid var(--wpdt-border); border-radius: var(--wpdt-radius-sm); padding: 12px 16px; margin-block-end: 14px; }
+.wpdt-legend { font-weight: 700; padding-inline: 6px; }
+.wpdt-check { display: flex; gap: 8px; align-items: flex-start; padding-block: 6px; }
+.wpdt-check input[type="checkbox"] { margin-block-start: 4px; }
+.wpdt-disabled { color: var(--wpdt-ink-soft); }
+.wpdt-filter { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; margin-block: 10px 16px; }
+.wpdt-filter label { display: flex; flex-direction: column; gap: 4px; }
+.wpdt-inline-form { display: flex; gap: 6px; align-items: center; }
+input[type="text"].wpdt-allowlist-input,
+input[type="text"].wpdt-allowlist-input:focus {
+	display: block; width: 100%; max-width: 480px; margin-block: 6px;
+}
+
+/* یافته‌ها */
+.wpdt-finding-head { margin-block-end: 8px; }
+.wpdt-finding-title { font-size: 1.1rem; font-weight: 700; margin: 0 0 6px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.wpdt-finding-meta { color: var(--wpdt-ink-soft); display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-block: 4px; }
+.wpdt-finding-body h3 { font-size: 0.95rem; margin-block: 12px 4px; color: var(--wpdt-primary); }
+.wpdt-dl { display: grid; gap: 4px; margin-block: 8px; }
+.wpdt-dl-row { display: flex; gap: 8px; }
+.wpdt-dl-row dt { min-width: 130px; font-weight: 700; color: var(--wpdt-ink-soft); }
+.wpdt-dl-row dd { margin: 0; }
+.wpdt-refs { display: flex; flex-wrap: wrap; gap: 6px; }
+.wpdt-ref { background: var(--wpdt-primary-soft); border-radius: var(--wpdt-radius-sm); padding: 1px 8px; font-size: 0.8rem; direction: ltr; }
+.wpdt-columns-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+@media (max-width: 782px) { .wpdt-columns-2 { grid-template-columns: 1fr; } }
+
+/* جزئیات/خروجی JSON */
+.wpdt-details { margin-block: 8px; }
+.wpdt-details summary { cursor: pointer; font-weight: 600; color: var(--wpdt-primary); }
+.wpdt-json {
+	background: #0f1c22; color: #d8f3f0;
+	border-radius: var(--wpdt-radius-sm);
+	padding: 12px;
+	overflow-x: auto;
+	max-height: 420px;
+	font-size: 0.8rem;
+	margin-block: 6px;
+	direction: ltr;
+	text-align: left;
+}
+
+/* پیشرفت */
+.wpdt-progress {
+	background: #e8eff1;
+	border-radius: 999px;
+	height: 14px;
+	overflow: hidden;
+	margin-block: 10px;
+}
+.wpdt-progress-bar {
+	background: linear-gradient(90deg, var(--wpdt-primary), #14b8a6);
+	height: 100%;
+	width: 0%;
+	transition: width 0.4s ease;
+}
+.wpdt-progress-text { font-weight: 600; }
+.wpdt-log {
+	list-style: none;
+	margin: 10px 0 0; padding: 8px 12px;
+	background: #fbfdfd;
+	border: 1px dashed var(--wpdt-border);
+	border-radius: var(--wpdt-radius-sm);
+	max-height: 200px;
+	overflow-y: auto;
+}
+.wpdt-log li { padding-block: 2px; color: var(--wpdt-ink-soft); }
+.wpdt-log li.ok { color: var(--wpdt-ok); }
+.wpdt-log li.err { color: var(--wpdt-error); }
+
+/* wizard */
+.wpdt-wizard { border-inline-start: 4px solid var(--wpdt-primary); }
+.wpdt-steps { margin-block: 8px; }
+.wpdt-steps li { margin-block: 4px; }
+
+/* خطا و موفقیت */
+.wpdt-error-text { color: var(--wpdt-error); font-weight: 600; }
+
+/* گزارش چاپی */
+.wpdt-report {
+	background: var(--wpdt-surface);
+	border: 1px solid var(--wpdt-border);
+	border-radius: var(--wpdt-radius);
+	padding: 28px 32px;
+}
+.wpdt-report-header { border-block-end: 2px solid var(--wpdt-primary); padding-block-end: 12px; margin-block-end: 16px; }
+.wpdt-report-header h1 { font-size: 1.3rem; }
+.wpdt-report-meta { color: var(--wpdt-ink-soft); line-height: 1.9; }
+.wpdt-report-section { margin-block: 18px; }
+.wpdt-report-section h2 { font-size: 1.05rem; border-inline-start: 3px solid var(--wpdt-primary); padding-inline-start: 8px; }
+.wpdt-report-finding { border: 1px solid var(--wpdt-border); border-radius: var(--wpdt-radius-sm); padding: 12px 16px; margin-block: 10px; break-inside: avoid; }
+.wpdt-report-finding h3 { font-size: 1rem; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.wpdt-report-footer { border-block-start: 1px solid var(--wpdt-border); padding-block-start: 8px; color: var(--wpdt-ink-soft); font-size: 0.85rem; }
+
+/* چاپ */
+@media print {
+	.no-print, .wpdt-report-toolbar, #wpadminbar, #adminmenumain, #screen-meta-links, .notice, .wpdt-filter, .button, .wpdt-fp-box { display: none !important; }
+	#wpcontent { margin-inline: 0 !important; padding: 0 !important; }
+	.wpdt-wrap { max-width: 100%; }
+	.wpdt-report { border: none; padding: 0; }
+	body { background: #fff; }
+	.wpdt-table { page-break-inside: auto; }
+	tr { page-break-inside: avoid; page-break-after: auto; }
+}
+
+/* موبایل */
+@media (max-width: 600px) {
+	.wpdt-card { padding: 14px; }
+	.wpdt-filter { flex-direction: column; align-items: stretch; }
+	.wpdt-inline-form { flex-wrap: wrap; }
+	.wpdt-dl-row dt { min-width: 110px; }
+}
+
+/* دسترس‌پذیری: فوکوس مرئی */
+.wpdt-wrap :is(a, button, input, select, summary):focus-visible {
+	outline: 2px solid var(--wpdt-primary);
+	outline-offset: 2px;
+	border-radius: 3px;
+}
