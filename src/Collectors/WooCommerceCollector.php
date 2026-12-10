@@ -135,10 +135,10 @@ final class WooCommerceCollector extends BaseCollector {
 			$has_block = false !== strpos( $content, 'wp:woocommerce/' );
 			$has_sc    = false !== strpos( $content, '[woocommerce_' . $key . ']' );
 			$measurements[ $key . '_page' ] = array(
-					'status'  => 'published',
-					'mode'    => $has_block ? 'block' : ( $has_sc ? 'classic' : 'unknown' ),
-					'detail'  => $has_block ? 'صفحه از بلوک‌های ووکامرس استفاده می‌کند.' : ( $has_sc ? 'صفحه از shortcode استفاده می‌کند.' : 'هیچ بلوک/شرت‌کد ووکامرس در محتوای صفحه یافت نشد.' ),
-				);
+				'status'  => 'published',
+				'mode'    => $has_block ? 'block' : ( $has_sc ? 'classic' : 'unknown' ),
+				'detail'  => $has_block ? 'صفحه از بلوک‌های ووکامرس استفاده می‌کند.' : ( $has_sc ? 'صفحه از shortcode استفاده می‌کند.' : 'هیچ بلوک/شرت‌کد ووکامرس در محتوای صفحه یافت نشد.' ),
+			);
 		}
 
 		return Evidence::make(
