@@ -132,12 +132,12 @@
 							setProgress(0, res && res.message_fa ? res.message_fa : (i18n.failed || 'شروع ناموفق بود.'));
 							startBtn.disabled = false;
 						}
-						})
+					})
 					.catch(function () {
 							setProgress(0, i18n.networkError || 'خطای شبکه.');
 							startBtn.disabled = false;
 						});
-				});
+			});
 		}
 
 		if (cancelBtn) {
@@ -166,7 +166,7 @@
 				if (msg) { msg.textContent = 'دلیل را بنویسید.'; }
 				return;
 			}
-			// یافته از فهرست صفحه: شناسه ردیف دیتابیسی در data-finding-id قرار می‌گیرد (در قالب).
+			// یافته از فهرست صفحه: شناسه ردیف دیآتابیسی در data-finding-id قرار می‌گیرد (در قالب).
 			var findingId = parseInt(form.getAttribute('data-finding-id') || '0', 10);
 			if (0 === findingId) {
 				if (msg) { msg.textContent = 'شناسهٔ یافته در دسترس نیست؛ از فهرست یافته‌ها با نگه‌داشتن کلید Ctrl صفحه را تازه‌سازی کنید.'; }
@@ -194,7 +194,7 @@
 			}).catch(function () { /* بی‌اثر در خطا */ });
 			var wizard = document.querySelector('.wpdt-wizard');
 			if (wizard) { wizard.remove(); }
-		});
+			});
 	}
 
 	/* ---------- افزودن مسیر allowlist ---------- */
