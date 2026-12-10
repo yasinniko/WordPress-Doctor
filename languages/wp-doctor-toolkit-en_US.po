@@ -15,7 +15,7 @@ msgid "افزونه «وردپرس‌پزشک» به PHP نسخه ۷.۴ یا ب�
 msgstr "The “WP Doctor” plugin requires PHP 7.4 or later; your server is running %s. Please contact your host."
 
 #: wp-doctor-toolkit.php:54
-msgid "افزونه «وردپرس‌پزشک» به PHP نسخهٔ ۶.۰ یا بالاتر نیاز دارد؛ نسخهٔ فعلی شما %s است. لطفاً وردپرس را به‌روزرسانی کنید."
+msgid "افزونه «وردپرس‌پزشک» به وردپرس نسخهٔ ۶.۰ یا بالاتر نیاز دارد؛ نسخهٔ فعلی شما %s است. لطفاً وردپرس را به‌روزرسانی کنید."
 msgstr "The “WP Doctor” plugin requires WordPress 6.0 or later; you are running %s. Please update WordPress."
 
 #: wp-doctor-toolkit.php:60
