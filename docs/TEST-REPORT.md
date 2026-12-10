@@ -38,7 +38,7 @@
 ۱۲. retention: حذف دسته‌ای با کف امن ۵؛ کاهش تعداد.
 ۱۳. داده در deactivate/reactivate حفظ شد؛ زمان‌بندی پاک و بازگشت.
 ۱۴. تاریخ شمسی در محیط WP (نیمه‌شب تحویل سال).
-۱۵. ووکامرس: با WooCommerce فعال probe آماده؛ شواهد wc_api (نسخهٔ ۹.۸.۵، HPOS=enabled، صفحات block) و wc_logs=unknown.
+۱۵. ووکامرس: با WooCommerce فعال probe آماده؛ شواهد wc_api (نسخه ۹.۸.۵، HPOS=enabled، صفحات block) و wc_logs=unknown.
 
 ## ۴. جدول TP/FP/FN/TN قواعد (corpus برچسب‌خورده)
 
