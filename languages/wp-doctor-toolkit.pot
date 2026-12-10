@@ -23,3 +23,4 @@ msgstr ""
 #: wp-doctor-toolkit.php:58
 msgid "وردپرس‌پزشک: محیط با الزامات افزونه سازگار نیست"
 msgstr ""
+
