@@ -47,11 +47,11 @@ if ( ! $wpdt_php_ok || ! $wpdt_wp_ok ) {
 			$message = '';
 			if ( ! $wpdt_php_ok ) {
 				/* translators: %s: نسخه PHP فعلی سرور */
-				$message .= '<p>' . sprintf( esc_html__( 'افزونه «وردپرس‌پزشک» به PHP نسخه ۷٫۴ یا بالاتر نیاز دارد؛ نسخهٔ فعلی سرور شما %s است. لطفاً با میزبان خود تماس بگیرید.', 'wp-doctor-toolkit' ), esc_html( PHP_VERSION ) ) . '</p>';
+				$message .= '<p>' . sprintf( esc_html__( 'افزونه «وردپرس‌پزشک» به PHP نسخه ۷.۴ یا بالاتر نیاز دارد؛ نسخهٔ فعلی سرور شما %s است. لطفاً با میزبان خود تماس بگیرید.', 'wp-doctor-toolkit' ), esc_html( PHP_VERSION ) ) . '</p>';
 			}
 			if ( ! $wpdt_wp_ok ) {
 				/* translators: %s: نسخه وردپرس فعلی */
-				$message .= '<p>' . sprintf( esc_html__( 'افزونه «وردپرس‌پزشک» به وردپرس نسخهٔ ۶٫۰ یا بالاتر نیاز دارد؛ نسخهٔ فعلی شما %s است. لطفاً وردپرس را به‌روزرسانی کنید.', 'wp-doctor-toolkit' ), esc_html( get_bloginfo( 'version' ) ) ) . '</p>';
+				$message .= '<p>' . sprintf( esc_html__( 'افزونه «وردپرس‌پزشک» به وردپرس نسخهٔ ۶.۰ یا بالاتر نیاز دارد؛ نسخهٔ فعلی شما %s است. لطفاً وردپرس را به‌روزرسانی کنید.', 'wp-doctor-toolkit' ), esc_html( get_bloginfo( 'version' ) ) ) . '</p>';
 			}
 			printf(
 				'<div class="notice notice-error"><h2>%s</h2>%s<p>%s</p></div>',
