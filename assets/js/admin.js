@@ -133,7 +133,7 @@
 							startBtn.disabled = false;
 						}
 						})
-						.catch(function () {
+					.catch(function () {
 							setProgress(0, i18n.networkError || 'خطای شبکه.');
 							startBtn.disabled = false;
 						});
