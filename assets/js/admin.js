@@ -93,9 +93,9 @@
 						log('خطا در اجرای گام؛ دوباره تلاش می‌شود…', 'err');
 						window.setTimeout(step, 1500);
 					});
+				}
+				step();
 			}
-			step();
-		}
 
 		if (startBtn) {
 			startBtn.addEventListener('click', function (e) {
@@ -113,7 +113,7 @@
 					collectors: collectors,
 					with_log_analysis: !!(optLog && optLog.checked),
 					with_query_sampling: !!(optSample && optSample.checked)
-				};
+					};
 				startBtn.disabled = true;
 				cancelled = false;
 				if (logList) { logList.innerHTML = ''; }
@@ -134,9 +134,9 @@
 						}
 					})
 					.catch(function () {
-							setProgress(0, i18n.networkError || 'خطای شبکه.');
-							startBtn.disabled = false;
-						});
+						setProgress(0, i18n.networkError || 'خطای شبکه.');
+						startBtn.disabled = false;
+					});
 			});
 		}
 
@@ -147,12 +147,12 @@
 				cancelled = true;
 				api('scans/' + scanId + '/cancel', { method: 'POST' })
 					.then(function (res) {
-						if (res && res.message_fa) { log(res.message_fa, 'err'); }
-						setProgress(0, i18n.cancelled || 'اسکن لغو شد.');
-						if (cancelBtn) { cancelBtn.hidden = true; }
-						if (startBtn) { startBtn.disabled = false; }
-					});
-			});
+							if (res && res.message_fa) { log(res.message_fa, 'err'); }
+							setProgress(0, i18n.cancelled || 'اسکن لغو شد.');
+							if (cancelBtn) { cancelBtn.hidden = true; }
+							if (startBtn) { startBtn.disabled = false; }
+						});
+				});
 		}
 	}
 
@@ -166,7 +166,7 @@
 				if (msg) { msg.textContent = 'دلیل را بنویسید.'; }
 				return;
 			}
-			// یافته از فهرست صفحه: شناسه ردیف دیآتابیسی در data-finding-id قرار می‌گیرد (در قالب).
+			// یافته از فهرست صفحه: شناسه ردیف دیتابیسی در data-finding-id قرار می‌گیرد (در قالب).
 			var findingId = parseInt(form.getAttribute('data-finding-id') || '0', 10);
 			if (0 === findingId) {
 				if (msg) { msg.textContent = 'شناسهٔ یافته در دسترس نیست؛ از فهرست یافته‌ها با نگه‌داشتن کلید Ctrl صفحه را تازه‌سازی کنید.'; }
@@ -194,7 +194,7 @@
 			}).catch(function () { /* بی‌اثر در خطا */ });
 			var wizard = document.querySelector('.wpdt-wizard');
 			if (wizard) { wizard.remove(); }
-			});
+		});
 	}
 
 	/* ---------- افزودن مسیر allowlist ---------- */
@@ -211,6 +211,6 @@
 			input.placeholder = '/home/username/logs/error_log';
 			container.insertBefore(input, addPathBtn);
 			input.focus();
-			});
+		});
 	}
 })();
