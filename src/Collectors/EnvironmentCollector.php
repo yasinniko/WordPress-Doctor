@@ -225,7 +225,7 @@ final class EnvironmentCollector extends BaseCollector {
 
                 foreach ( $lines as $line ) {
                         $line = (string) $line;
-                        if ( preg_match( '/^([^\]]+\])/', $line, $m ) ) {
+                        if ( preg_match( '/^(\[[^\]]+\])/', $line, $m ) ) {
                                 $when = trim( $m[1], '[]' );
                                 if ( null === $summary['first_seen'] ) {
                                         $summary['first_seen'] = $when;
@@ -237,7 +237,7 @@ final class EnvironmentCollector extends BaseCollector {
                                 $summary['by_type'][ $type ] = ( $summary['by_type'][ $type ] ?? 0 ) + 1;
 
                                 // منبع احتمالی: file (line N)
-                                if ( preg_match( '/in\s+([^\s]+\.[a-z]{2,4})(?:\s+on line\s+(\d+)|(\d+))/i', $line, $sm ) ) {
+                                if ( preg_match( '/in\s+([^\s]+\.[a-z]{2,4})(?:\s+on line\s+(\d+)|:(\d+))/i', $line, $sm ) ) {
                                         $src = Redactor::redact_path( $sm[1] ) . ':' . ( ! empty( $sm[2] ) ? $sm[2] : ( isset( $sm[3] ) ? $sm[3] : '?' ) );
                                         $source_count[ $src ] = ( $source_count[ $src ] ?? 0 ) + 1;
                                 }
