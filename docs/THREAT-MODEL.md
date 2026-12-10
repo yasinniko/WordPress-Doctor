@@ -31,7 +31,7 @@
 | **Mass assignment** | فیلدهای ناشناس در POST /settings | پذیرش فقط کلیدهای شناخته‌شده | Security S5 |
 | **Path traversal در لاگ** | مسیر allowlist | sanitize نرمال‌ساز (حذف `..`)، `realpath`، بررسی containment، فقط فایل مستقیم داخل پوشهٔ مجاز، رد symlink، سقف حجم ۸MB | Integration §7؛ مسیر خارج از allowlist و symlink رد شدند |
 | **افشای داده در خروجی** | export JSON/CSV، شواهد | Redactor دو لایه + SqlFingerprint + CSV Formula Injection guard (`=`,`+`,`-`,`@`,TAB,CR) | Security S6/S7؛ Integration §5/§7؛ نمونهٔ خام بدون secret |
-| **Rate/replay و اسکن هم‌زمان** | آغاز پشت‌سرهم اسکن | نرخ‌گذاری ۱۲ اسکن/ساعت/کاربر (transient)؛ تک‌اسکن هم‌زمان با lease | Security S3h؛ Integration §2 |
+| **Rate/replay و اسکن همزمان** | آغاز پشت‌سرهم اسکن | نرخ‌گذاری ۱۲ اسکن/ساعت/کاربر (transient)؛ تک‌اسکن هم‌زمان با lease | Security S3h؛ Integration §2 |
 | **DoS با فایل حجیم لاگ** | مسیر لاگ عظیم | سقف حجم ۸MB + فقط tail ۵۰۰ خط با خواندن بلوکی معکوس (بدون بارگذاری کامل) | Benchmark بخش ۳ (لاگ ۸MB → ۲۵ms) |
 | **اجرای job/تغییر داده** | سوءاستفاده از اسکن | همهٔ کوئری‌های بازرس فقط SELECT/COUNT؛ هیچ UPDATE/DELETE/INSERT روی دادهٔ مشتری؛ بازبینی کد | بازبینی امنیتی §کد |
 
