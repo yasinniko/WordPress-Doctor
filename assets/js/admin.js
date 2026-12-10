@@ -113,7 +113,7 @@
 					collectors: collectors,
 					with_log_analysis: !!(optLog && optLog.checked),
 					with_query_sampling: !!(optSample && optSample.checked)
-					};
+				};
 				startBtn.disabled = true;
 				cancelled = false;
 				if (logList) { logList.innerHTML = ''; }
@@ -131,13 +131,13 @@
 						} else {
 							setProgress(0, res && res.message_fa ? res.message_fa : (i18n.failed || 'شروع ناموفق بود.'));
 							startBtn.disabled = false;
-							}
-					})
-					.catch(function () {
-						setProgress(0, i18n.networkError || 'خطای شبکه.');
-						startBtn.disabled = false;
-					});
-			});
+						}
+						})
+						.catch(function () {
+							setProgress(0, i18n.networkError || 'خطای شبکه.');
+							startBtn.disabled = false;
+						});
+				});
 		}
 
 		if (cancelBtn) {
@@ -147,11 +147,11 @@
 				cancelled = true;
 				api('scans/' + scanId + '/cancel', { method: 'POST' })
 					.then(function (res) {
-							if (res && res.message_fa) { log(res.message_fa, 'err'); }
-							setProgress(0, i18n.cancelled || 'اسکن لغو شد.');
-							if (cancelBtn) { cancelBtn.hidden = true; }
-							if (startBtn) { startBtn.disabled = false; }
-						});
+						if (res && res.message_fa) { log(res.message_fa, 'err'); }
+						setProgress(0, i18n.cancelled || 'اسکن لغو شد.');
+						if (cancelBtn) { cancelBtn.hidden = true; }
+						if (startBtn) { startBtn.disabled = false; }
+					});
 			});
 		}
 	}
