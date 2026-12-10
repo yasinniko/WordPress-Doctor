@@ -211,6 +211,6 @@
 			input.placeholder = '/home/username/logs/error_log';
 			container.insertBefore(input, addPathBtn);
 			input.focus();
-		});
+			});
 	}
 })();
