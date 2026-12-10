@@ -1,0 +1,58 @@
+{
+    "WpDoctor\\Rules\\AutoloadSizeRule": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 0,
+        "tn": 3,
+        "precision": 1,
+        "recall": 1
+    },
+    "WpDoctor\\Rules\\CronOverdueRule": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 0,
+        "tn": 1,
+        "precision": 1,
+        "recall": 1
+    },
+    "WpDoctor\\Rules\\ActionSchedulerBacklogRule": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "tn": 1,
+        "precision": 1,
+        "recall": 1
+    },
+    "WpDoctor\\Rules\\PhpMemoryLimitRule": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "tn": 1,
+        "precision": 1,
+        "recall": 1
+    },
+    "WpDoctor\\Rules\\PhpRepeatedErrorsRule": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "tn": 1,
+        "precision": 1,
+        "recall": 1
+    },
+    "WpDoctor\\Rules\\SlowQueryPatternRule": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "tn": 1,
+        "precision": 1,
+        "recall": 1
+    },
+    "WpDoctor\\Rules\\CheckoutConfigRule": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "tn": 1,
+        "precision": 1,
+        "recall": 1
+    }
+}

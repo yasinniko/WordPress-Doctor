@@ -1,0 +1,72 @@
+=== WPDT BENCHMARK 2026-12-08T11:03:23Z ===
+ENV: PHP 8.3.27 | WP 6.8.3 | SQLite | DB_ENGINE=
+Fatal error: Uncaught Error: Undefined constant "DB_ENGINE" in Command line code:1
+Stack trace:
+#0 {main}
+  thrown in Command line code on line 1
+LAB: curl loopback, fa_IR, theme twenty*
+--- IDLE OVERHEAD (صفحهٔ اصلی عمومی؛ افزونه فعال) ---
+--- IDLE (افزونه غیرفعال) ---
+--- IDLE (فعال مجدد) ---
+--- SCAN DATASET: 1k options (علاوه بر baseline) ---
+--- SCAN DATASET: 10k options ---
+log size=8 MiB
+SCAN heavy-log: wall_ms=25 status=completed peak_mem=120.6MiB
+=== BENCHMARK COMPLETE ===
+FULL-SCAN(5 collectors): wall_ms=76 status=completed peak_mem=120.6MiB
+cleanup done
+=== WPDT BENCHMARK 2026-12-10T22:03:23Z ===
+ENV: PHP 8.4.28 | WP 6.8.3 | DB=sqlite | Linux 5.10.134-013.15.kangaroo.al8.x86_64
+LAB: curl loopback 127.0.0.1:8090, docroot=/home/z/my-project/e2e/wordpress
+--- IDLE OVERHEAD (صفحهٔ اصلی عمومی؛ افزونه فعال) ---
+  active-1  n=60 p50=0.1666s p95=0.1728s min=0.1641s max=0.1845s
+--- IDLE (افزونه غیرفعال) ---
+  inactive  n=60 p50=0.1675s p95=0.1830s min=0.1650s max=0.2245s
+--- IDLE (فعال مجدد) ---
+  active-2  n=60 p50=0.1708s p95=0.1855s min=0.1657s max=0.1969s
+--- SCAN DATASET: 1k options (علاوه بر baseline) ---
+fixture 1k created in 0.42s
+SCAN 1k: steps=1 status=completed wall_ms=22 peak_mem=48.1MiB total_options=1154
+--- SCAN DATASET: 10k options ---
+fixture 10k created in 3.8s
+SCAN 10k: steps=1 status=completed wall_ms=39 peak_mem=48.1MiB total_options=10156
+WordPress database error <div style="clear:both">&nbsp;</div>
+<div class="queries" style="clear:both;margin-bottom:2px;border:red dotted thin;">
+<p>MySQL query:</p>
+<p>DELETE FROM wp_options WHERE option_name LIKE %s</p>
+<p>Queries made or created this session were:</p>
+<ol>
+<li>Executing: BEGIN | (no parameters)</li>
+<li>Executing: DELETE FROM wp_options WHERE option_name LIKE %s | (no parameters)</li>
+<li>Executing: ROLLBACK | (no parameters)</li>
+</ol>
+</div>
+<div style="clear:both;margin-bottom:2px;border:red dotted thin;" class="error_message" style="border-bottom:dotted blue thin;">
+Error occurred at line 4117 in Function <code>handle_error</code>. Error message was: SQLSTATE[HY000]: General error: 1 near "%": syntax error.
+</div>
+<p>Backtrace:</p>
+<pre>#0 /home/z/my-project/e2e/wordpress/wp-content/plugins/sqlite-database-integration/wp-includes/sqlite/class-wp-sqlite-db.php(287): WP_SQLite_Translator->get_error_message()
+#1 phar:///home/z/my-project/scripts/tools/wp-cli.phar/vendor/wp-cli/eval-command/src/Eval_Command.php(43) : eval()'d code(1): WP_SQLite_DB->query('DELETE FROM wp_...', 'wpdt_bench_%')
+#2 phar:///home/z/my-project/scripts/tools/wp-cli.phar/vendor/wp-cli/eval-command/src/Eval_Command.php(43): eval()
+#3 phar:///home/z/my-project/scripts/tools/wp-cli.phar/vendor/wp-cli/eval-command/src/Eval_Command.php(62): Eval_Command->{closure:Eval_Command::__invoke():42}()
+#4 [internal function]: Eval_Command->__invoke(Array, Array)
+#5 phar:///home/z/my-project/scripts/tools/wp-cli.phar/vendor/wp-cli/wp-cli/php/WP_CLI/Dispatcher/CommandFactory.php(123): call_user_func(Array, Array, Array)
+#6 [internal function]: WP_CLI\Dispatcher\CommandFactory::{closure:WP_CLI\Dispatcher\CommandFactory::create_subcommand():112}(Array, Array)
+#7 phar:///home/z/my-project/scripts/tools/wp-cli.phar/vendor/wp-cli/wp-cli/php/WP_CLI/Dispatcher/Subcommand.php(929): call_user_func(Object(Closure), Array, Array)
+#8 phar:///home/z/my-project/scripts/tools/wp-cli.phar/vendor/wp-cli/wp-cli/php/WP_CLI/Runner.php(1028): WP_CLI\Dispatcher\Subcommand->invoke(Array, Array, Array)
+#9 phar:///home/z/my-project/scripts/tools/wp-cli.phar/vendor/wp-cli/wp-cli/php/WP_CLI/Runner.php(1059): WP_CLI\Runner->run_command(Array, Array)
+#10 phar:///home/z/my-project/scripts/tools/wp-cli.phar/vendor/wp-cli/wp-cli/php/WP_CLI/Runner.php(225): WP_CLI\Runner->run_command_and_exit()
+#11 phar:///home/z/my-project/scripts/tools/wp-cli.phar/vendor/wp-cli/wp-cli/php/WP_CLI/Runner.php(2243): WP_CLI\Runner->do_early_invoke('before_wp_load')
+#12 phar:///home/z/my-project/scripts/tools/wp-cli.phar/vendor/wp-cli/wp-cli/php/WP_CLI/Bootstrap/LaunchRunner.php(31): WP_CLI\Runner->start()
+#13 phar:///home/z/my-project/scripts/tools/wp-cli.phar/vendor/wp-cli/wp-cli/php/bootstrap.php(92): WP_CLI\Bootstrap\LaunchRunner->process(Object(WP_CLI\Bootstrap\BootstrapState))
+#14 phar:///home/z/my-project/scripts/tools/wp-cli.phar/vendor/wp-cli/wp-cli/php/wp-cli.php(35): WP_CLI\bootstrap()
+#15 phar:///home/z/my-project/scripts/tools/wp-cli.phar/php/boot-phar.php(30): include('phar:///home/z/...')
+#16 /home/z/my-project/scripts/tools/wp-cli.phar(4): include('phar:///home/z/...')
+#17 {main}</pre>
+ for query DELETE FROM wp_options WHERE option_name LIKE %s made by include('phar:///home/z/my-project/scripts/tools/wp-cli.phar/php/boot-phar.php'), include('phar:///home/z/my-project/scripts/tools/wp-cli.phar/vendor/wp-cli/wp-cli/php/wp-cli.php'), WP_CLI\bootstrap, WP_CLI\Bootstrap\LaunchRunner->process, WP_CLI\Runner->start, WP_CLI\Runner->do_early_invoke, WP_CLI\Runner->run_command_and_exit, WP_CLI\Runner->run_command, WP_CLI\Dispatcher\Subcommand->invoke, call_user_func, WP_CLI\Dispatcher\CommandFactory::{closure:WP_CLI\Dispatcher\CommandFactory::create_subcommand():112}, call_user_func, Eval_Command->__invoke, Eval_Command->{closure:Eval_Command::__invoke():42}, eval, WP_SQLite_DB->query, WP_SQLite_DB->print_error
+cleanup done
+log size=8 MiB
+SCAN heavy-log: wall_ms=24 status=completed peak_mem=50.1MiB
+--- FULL-SCAN (۵ ماژول) ---
+FULL-SCAN(5 collectors): wall_ms=56 status=completed peak_mem=50.1MiB
+=== BENCHMARK COMPLETE ===

@@ -1,0 +1,681 @@
+{
+    "generated_at_utc": "2026-12-08T11:14:52+00:00",
+    "scan": {
+        "id": 42,
+        "status": "completed",
+        "wp_version": "7.1.5",
+        "php_version": "8.3.27",
+        "note": "نمونهٔ واقعی از محیط staging با fixtureهای کنترل‌شده"
+    },
+    "findings": [
+        {
+            "rule_id": "R-DB-001",
+            "rule_version": "1.0.0",
+            "severity": "high",
+            "classification": "confirmed",
+            "confidence": "high",
+            "evidence_refs": [
+                "database\/bounded_batch"
+            ],
+            "actual": "2.8 مگابایت",
+            "threshold": "781.3 کیلوبایت (هشدار) \/ 1 مگابایت (بالا)",
+            "threshold_unit": "بایت (تقریبی)",
+            "title_fa": "حجم بالای داده‌های autoload دیتابیس",
+            "explanation_fa": "حجم تقریبی گزینه‌های autoload دیتابیس 2.8 مگابایت است (آستانهٔ هشدار: 781.3 کیلوبایت). داده‌های autoload در هر بارگذاری صفحه از دیتابیس خوانده و در حافظه نگه داشته می‌شوند.",
+            "impact_fa": "افزایش مصرف حافظه و زمان پاسخ صفحه؛ در هاست‌های اشتراکی با memory_limit محدود می‌تواند به خطایهای حافظه منجر شود.",
+            "recommendation_fa": "راهکار کم‌خطر:\n1) ابتدا یک تهیهٔ پشتیبان (backup) از دیتابیس بگیرید.\n2) گزینه‌های حجیم شناسایی‌شده را بررسی کنید؛ گزینه‌های تعطیل‌شدهٔ افزونه‌های حذف‌شده اغلب قابل حذف‌اند (افزونهٔ مربوط را شناسایی و پس از تأیید عدم استفاده، گزینه را حذف کنید).\n3) گزینه‌های مربوط به transients قدیمی معمولاً بی‌خطر حذف می‌شوند.\n4) برای ارزیابی تاثیر، پس از هر تغییر، اسکن را تکرار و snapshotها را مقایسه کنید (با workload یکسان).",
+            "prerequisites_fa": "دسترسی مدیرکل دیتابیس، پشتیبان معتبر قبل از هر تغییری، و اطلاع از افزونهٔ مالک هر گزینه.",
+            "rollback_fa": "در صورت بروز مشکل پس از حذف هر گزینه، آن را از پشتیبان بازگردانی کنید. بهتر است تغییرات را یک‌به‌یک و با فاصله اعمال کنید.",
+            "dedup_key": "R-DB-001|high",
+            "status": "suppressed",
+            "suppressed_reason": "این یافته توسط مدیر به‌عنوان مثبت کاذب علامت خورده است (دلیل: fixture عمدی است — تاریخ: 2026-12-08T11:14:28+00:00).",
+            "suppressed_at": "2026-12-08T11:14:28+00:00"
+        },
+        {
+            "rule_id": "R-CRON-002",
+            "rule_version": "1.0.0",
+            "severity": "info",
+            "classification": "insufficient_evidence",
+            "confidence": "low",
+            "evidence_refs": [
+                "cron\/action_scheduler_table"
+            ],
+            "actual": null,
+            "threshold": null,
+            "threshold_unit": "",
+            "title_fa": "شکست‌های انباشته در Action Scheduler",
+            "explanation_fa": "شمارش وضعیت failed خوانده نشد.",
+            "impact_fa": "قابل تعیین نیست.",
+            "recommendation_fa": "برای این قاعده دادهٔ کافی موجود نیست؛ در صورت نیاز، scope اسکن را کامل‌تر کنید (مثلاً فعال‌سازی تحلیل لاگ یا نمونه‌گیری کوئری در تنظیمات).",
+            "prerequisites_fa": "—",
+            "rollback_fa": "—",
+            "dedup_key": "R-CRON-002",
+            "status": "active",
+            "suppressed_reason": null,
+            "suppressed_at": null
+        }
+    ],
+    "evidence": [
+        {
+            "source": "environment",
+            "collector_version": "1.0.0",
+            "timestamp_utc": "2026-12-08T11:14:52+00:00",
+            "scope": [
+                "environment",
+                "database",
+                "plugins_themes",
+                "cron",
+                "woocommerce"
+            ],
+            "method": "wp_api",
+            "measurements": {
+                "php_version": "8.3.27",
+                "php_sapi": "cli",
+                "wp_version": "7.1.5",
+                "wp_locale": "fa_IR",
+                "multisite": false,
+                "db_engine": {
+                    "engine": "sqlite",
+                    "version": "8.0.38"
+                },
+                "memory_limit": 134217728,
+                "memory_limit_raw": "128M",
+                "max_execution": 0,
+                "wp_debug": {
+                    "WP_DEBUG": false,
+                    "WP_DEBUG_LOG": false,
+                    "WP_DEBUG_DISPLAY": true,
+                    "SCRIPT_DEBUG": false
+                },
+                "upload_max": "2M",
+                "post_max": "8M",
+                "max_input_vars": "1000",
+                "opcache": {
+                    "enabled": false
+                },
+                "timezone": "+00:00",
+                "wp_cron_disabled": false,
+                "php_error_log_configured": "unknown",
+                "wp_config_readable": true
+            },
+            "sampling": {
+                "note": "خواندن مستقیم توابع محیط و ثابت‌های وردپرس.",
+                "limitations": [],
+                "coverage": 1
+            },
+            "freshness": "live",
+            "status": "ok",
+            "error": null
+        },
+        {
+            "source": "environment",
+            "collector_version": "1.0.0",
+            "timestamp_utc": "2026-12-08T11:14:52+00:00",
+            "scope": [
+                "environment",
+                "database",
+                "plugins_themes",
+                "cron",
+                "woocommerce"
+            ],
+            "method": "wp_cache_probe",
+            "measurements": {
+                "external_object_cache": null,
+                "persistent": null,
+                "dropin": false,
+                "last_save_time_utc": null
+            },
+            "sampling": {
+                "note": "آزمون خواندن\/نوشتن کوچک و موقتی روی object cache (کلید منقضی‌شونده ۱۰ ثانیه‌ای).",
+                "limitations": [],
+                "coverage": 1
+            },
+            "freshness": "live",
+            "status": "ok",
+            "error": null
+        },
+        {
+            "source": "environment",
+            "collector_version": "1.0.0",
+            "timestamp_utc": "2026-12-08T11:14:52+00:00",
+            "scope": [
+                "environment",
+                "database",
+                "plugins_themes",
+                "cron",
+                "woocommerce"
+            ],
+            "method": "log_tail",
+            "measurements": {
+                "reason": "تحلیل لاگ فعال است اما فهرست مسیرهای مجاز خالی است یا قابل استفاده نیست."
+            },
+            "sampling": {
+                "limitations": [
+                    "skipped"
+                ]
+            },
+            "freshness": "live",
+            "status": "skipped",
+            "error": "تحلیل لاگ فعال است اما فهرست مسیرهای مجاز خالی است یا قابل استفاده نیست."
+        },
+        {
+            "source": "database",
+            "collector_version": "1.0.0",
+            "timestamp_utc": "2026-12-08T11:14:52+00:00",
+            "scope": [
+                "environment",
+                "database",
+                "plugins_themes",
+                "cron",
+                "woocommerce"
+            ],
+            "method": "information_schema",
+            "measurements": {
+                "reason": "در این محیط (SQLite) نمای information_schema موجود نیست؛ حجم دقیق جدول‌ها قابل اندازه‌گیری نیست."
+            },
+            "sampling": {
+                "limitations": [
+                    "unknown_reason"
+                ],
+                "coverage": 0
+            },
+            "freshness": "live",
+            "status": "unknown",
+            "error": "در این محیط (SQLite) نمای information_schema موجود نیست؛ حجم دقیق جدول‌ها قابل اندازه‌گیری نیست."
+        },
+        {
+            "source": "database",
+            "collector_version": "1.0.0",
+            "timestamp_utc": "2026-12-08T11:14:52+00:00",
+            "scope": [
+                "environment",
+                "database",
+                "plugins_themes",
+                "cron",
+                "woocommerce"
+            ],
+            "method": "bounded_batch",
+            "measurements": {
+                "options_total_count": 10393,
+                "autoload_groups": {
+                    "auto": 77,
+                    "no": 5001,
+                    "off": 116,
+                    "on": 199,
+                    "yes": 5000
+                },
+                "autoload_size_approx": 2952967,
+                "measured_rows": 5276,
+                "measurement_complete": true,
+                "transients_autoload": 10,
+                "coverage": 1
+            },
+            "sampling": {
+                "note": "حجم autoload با پیمایش دسته‌ای ۵۰۰ ردیفی از option_id صعودی اندازه‌گیری شد (تقریبی).",
+                "limitations": [],
+                "coverage": 1
+            },
+            "freshness": "live",
+            "status": "ok",
+            "error": null
+        },
+        {
+            "source": "database",
+            "collector_version": "1.0.0",
+            "timestamp_utc": "2026-12-08T11:14:52+00:00",
+            "scope": [
+                "environment",
+                "database",
+                "plugins_themes",
+                "cron",
+                "woocommerce"
+            ],
+            "method": "bounded_query",
+            "measurements": {
+                "big_options": [
+                    {
+                        "option_name": "wpdt_fixture_big1",
+                        "size_bytes": 300000,
+                        "autoload": "on"
+                    },
+                    {
+                        "option_name": "wpdt_fixture_big2",
+                        "size_bytes": 300000,
+                        "autoload": "on"
+                    },
+                    {
+                        "option_name": "wpdt_fixture_big3",
+                        "size_bytes": 300000,
+                        "autoload": "on"
+                    },
+                    {
+                        "option_name": "_transient_woocommerce_admin_remote_inbox_notifications_specs",
+                        "size_bytes": 255396,
+                        "autoload": "off"
+                    },
+                    {
+                        "option_name": "_transient_woocommerce_admin_payment_gateway_suggestions_specs",
+                        "size_bytes": 69929,
+                        "autoload": "off"
+                    },
+                    {
+                        "option_name": "_site_transient_available_translations",
+                        "size_bytes": 49050,
+                        "autoload": "off"
+                    },
+                    {
+                        "option_name": "_site_transient_wp_theme_files_patterns-<token>",
+                        "size_bytes": 30181,
+                        "autoload": "off"
+                    },
+                    {
+                        "option_name": "_transient_woocommerce_admin_remote_free_extensions_specs",
+                        "size_bytes": 26836,
+                        "autoload": "off"
+                    },
+                    {
+                        "option_name": "_transient_wp_core_block_css_files",
+                        "size_bytes": 23778,
+                        "autoload": "on"
+                    },
+                    {
+                        "option_name": "_site_transient_woocommerce_blocks_patterns",
+                        "size_bytes": 18784,
+                        "autoload": "off"
+                    },
+                    {
+                        "option_name": "wpdt_internal_log",
+                        "size_bytes": 18413,
+                        "autoload": "off"
+                    },
+                    {
+                        "option_name": "_transient_woocommerce_blocks_asset_api_script_data",
+                        "size_bytes": 16511,
+                        "autoload": "off"
+                    },
+                    {
+                        "option_name": "_transient_wp_styles_for_blocks",
+                        "size_bytes": 11341,
+                        "autoload": "on"
+                    },
+                    {
+                        "option_name": "wp_user_roles",
+                        "size_bytes": 8013,
+                        "autoload": "on"
+                    },
+                    {
+                        "option_name": "_transient_woocommerce_marketplace_promotions_v2",
+                        "size_bytes": 6063,
+                        "autoload": "off"
+                    },
+                    {
+                        "option_name": "cron",
+                        "size_bytes": 4771,
+                        "autoload": "on"
+                    },
+                    {
+                        "option_name": "_site_transient_update_plugins",
+                        "size_bytes": 3344,
+                        "autoload": "off"
+                    },
+                    {
+                        "option_name": "_site_transient_community-events-<token>",
+                        "size_bytes": 1915,
+                        "autoload": "off"
+                    },
+                    {
+                        "option_name": "_transient_woocommerce_admin_pes_incentive_woopayments_cache",
+                        "size_bytes": 1690,
+                        "autoload": "off"
+                    },
+                    {
+                        "option_name": "_site_transient_update_themes",
+                        "size_bytes": 1142,
+                        "autoload": "off"
+                    }
+                ]
+            },
+            "sampling": {
+                "note": "۲۰ گزینهٔ حجیم بر اساس LENGTH (بدون مقدار).",
+                "limitations": [
+                    "LENGTH بایت‌های ذخیره‌سازی است؛ فشرده‌سازی احتمالی در سطح جدول لحاظ نشده است."
+                ],
+                "coverage": 1
+            },
+            "freshness": "live",
+            "status": "ok",
+            "error": null
+        },
+        {
+            "source": "database",
+            "collector_version": "1.0.0",
+            "timestamp_utc": "2026-12-08T11:14:52+00:00",
+            "scope": [
+                "environment",
+                "database",
+                "plugins_themes",
+                "cron",
+                "woocommerce"
+            ],
+            "method": "sampled_request",
+            "measurements": {
+                "reason": "نمونه‌گیری query فعال نیست (opt-in). هیچ کوئری از صفحات عمومی ثبت نمی‌شود."
+            },
+            "sampling": {
+                "limitations": [
+                    "skipped"
+                ]
+            },
+            "freshness": "live",
+            "status": "skipped",
+            "error": "نمونه‌گیری query فعال نیست (opt-in). هیچ کوئری از صفحات عمومی ثبت نمی‌شود."
+        },
+        {
+            "source": "plugins_themes",
+            "collector_version": "1.0.0",
+            "timestamp_utc": "2026-12-08T11:14:52+00:00",
+            "scope": [
+                "environment",
+                "database",
+                "plugins_themes",
+                "cron",
+                "woocommerce"
+            ],
+            "method": "wp_api",
+            "measurements": {
+                "total_plugins": 5,
+                "active_plugins": 2,
+                "plugins": [
+                    {
+                        "name": "Akismet Anti-spam: Spam Protection",
+                        "version": "5.5",
+                        "active": false,
+                        "slug": "akismet"
+                    },
+                    {
+                        "name": "Hello Dolly",
+                        "version": "1.7.2",
+                        "active": false,
+                        "slug": "."
+                    },
+                    {
+                        "name": "SQLite Database Integration",
+                        "version": "3.2.0",
+                        "active": false,
+                        "slug": "sqlite-database-integration"
+                    },
+                    {
+                        "name": "WooCommerce",
+                        "version": "9.8.5",
+                        "active": true,
+                        "slug": "woocommerce"
+                    },
+                    {
+                        "name": "وردپرس‌پزشک (wp-doctor-toolkit)",
+                        "version": "1.0.0",
+                        "active": true,
+                        "slug": "wp-doctor-toolkit"
+                    }
+                ],
+                "updates_available_cached": {
+                    "count": 0,
+                    "slugs": [],
+                    "source": "update_plugins transient هستهٔ وردپرس (بدون تماس آنلاین)"
+                }
+            },
+            "sampling": {
+                "note": "خواندن مستقیم از API افزونه‌ها و گزینهٔ active_plugins.",
+                "limitations": [
+                    "نسخه‌های قدیمی به معنی آسیب‌پذیری نیستند؛ هیچ بررسی CVE انجام نمی‌شود.",
+                    "وضعیت به‌روزرسانی فقط از کش موجود هستهٔ وردپرس خوانده شد؛ اگر چک آنلاین انجام نشده باشد، ناقص است."
+                ],
+                "coverage": 1
+            },
+            "freshness": "live",
+            "status": "ok",
+            "error": null
+        },
+        {
+            "source": "plugins_themes",
+            "collector_version": "1.0.0",
+            "timestamp_utc": "2026-12-08T11:14:52+00:00",
+            "scope": [
+                "environment",
+                "database",
+                "plugins_themes",
+                "cron",
+                "woocommerce"
+            ],
+            "method": "wp_api",
+            "measurements": {
+                "active_theme": {
+                    "name": "Twenty Twenty-Five",
+                    "version": "1.3",
+                    "slug": "twentytwentyfive"
+                },
+                "parent_theme": null,
+                "child_theme": false,
+                "installed_themes_count": 3
+            },
+            "sampling": {
+                "note": "خواندن اطلاعات قالب فعال و فهرست قالب‌های نصب‌شده.",
+                "limitations": [],
+                "coverage": 1
+            },
+            "freshness": "live",
+            "status": "ok",
+            "error": null
+        },
+        {
+            "source": "plugins_themes",
+            "collector_version": "1.0.0",
+            "timestamp_utc": "2026-12-08T11:14:52+00:00",
+            "scope": [
+                "environment",
+                "database",
+                "plugins_themes",
+                "cron",
+                "woocommerce"
+            ],
+            "method": "hook_profiling",
+            "measurements": {
+                "reason": "اندازه‌گیری هزینهٔ hookها در این نسخه انجام نمی‌شود؛ نیاز به instrumentation اختصاصی دارد."
+            },
+            "sampling": {
+                "limitations": [
+                    "unknown_reason"
+                ],
+                "coverage": 0
+            },
+            "freshness": "live",
+            "status": "unknown",
+            "error": "اندازه‌گیری هزینهٔ hookها در این نسخه انجام نمی‌شود؛ نیاز به instrumentation اختصاصی دارد."
+        },
+        {
+            "source": "cron",
+            "collector_version": "1.0.0",
+            "timestamp_utc": "2026-12-08T11:14:52+00:00",
+            "scope": [
+                "environment",
+                "database",
+                "plugins_themes",
+                "cron",
+                "woocommerce"
+            ],
+            "method": "wp_cron_array",
+            "measurements": {
+                "total_events": 28,
+                "overdue_count": 0,
+                "oldest_overdue_minutes": null,
+                "overdue_events": [],
+                "hooks_sample": [
+                    "action_scheduler_run_queue",
+                    "wp_privacy_delete_old_export_files",
+                    "jetpack_clean_nonces",
+                    "wc_admin_unsnooze_admin_notes",
+                    "woocommerce_cancel_unpaid_orders",
+                    "wc_admin_process_orders_milestone",
+                    "wpdt_daily_maintenance",
+                    "woocommerce_cleanup_logs",
+                    "woocommerce_cleanup_rate_limits",
+                    "woocommerce_cleanup_sessions",
+                    "wp_version_check",
+                    "wp_update_plugins",
+                    "wp_update_themes",
+                    "wp_update_user_counts",
+                    "woocommerce_marketplace_cron_fetch_promotions",
+                    "woocommerce_scheduled_sales",
+                    "wp_site_health_scheduled_check",
+                    "recovery_mode_clean_expired_keys",
+                    "wp_scheduled_delete",
+                    "delete_expired_transients",
+                    "wc_admin_daily",
+                    "jetpack_v2_heartbeat",
+                    "woocommerce_cleanup_personal_data",
+                    "woocommerce_tracker_send_event",
+                    "wp_privacy_personal_data_cleanup_requests",
+                    "wp_scheduled_auto_draft_delete",
+                    "wp_delete_temp_updater_backups",
+                    "woocommerce_geoip_updater"
+                ],
+                "disabled_wp_cron": false,
+                "next_core_cron_ts": 1796768587,
+                "last_cron_run": "unknown"
+            },
+            "sampling": {
+                "note": "خواندن مستقیم آرایهٔ رویدادهای کرون.",
+                "limitations": [
+                    "کرون وردپرس بستهٔ درخواست‌ها (lazy) اجرا می‌شود؛ عقب‌افتادگی به‌تنهایی خرابی را اثبات نمی‌کند.",
+                    "زمان آخرین اجرای کرون توسط هستهٔ وردپرس ثبت نمی‌شود."
+                ],
+                "coverage": 1
+            },
+            "freshness": "live",
+            "status": "ok",
+            "error": null
+        },
+        {
+            "source": "cron",
+            "collector_version": "1.0.0",
+            "timestamp_utc": "2026-12-08T11:14:52+00:00",
+            "scope": [
+                "environment",
+                "database",
+                "plugins_themes",
+                "cron",
+                "woocommerce"
+            ],
+            "method": "action_scheduler_table",
+            "measurements": {
+                "status_counts": {
+                    "pending": 3,
+                    "complete": 2,
+                    "failed": null,
+                    "in-progress": null,
+                    "canceled": null
+                },
+                "oldest_pending_gmt": "2026-12-08 11:15:09",
+                "oldest_failed_gmt": null,
+                "table": "actionscheduler_actions (پرس‌وجوی شمارش با ایندکس)"
+            },
+            "sampling": {
+                "note": "شمارش وضعیت‌ها و قدیمی‌ترین رکوردها از جدول AS.",
+                "limitations": [
+                    "عمر backlog از scheduled_date_gmt محاسبه می‌شود؛ رویدادهای باززمان‌بندی‌شده ممکن است مقدار را تغییر دهند.",
+                    "هیچ job اجرا یا پاک‌سازی نمی‌شود."
+                ],
+                "coverage": 1
+            },
+            "freshness": "live",
+            "status": "ok",
+            "error": null
+        },
+        {
+            "source": "woocommerce",
+            "collector_version": "1.0.0",
+            "timestamp_utc": "2026-12-08T11:14:52+00:00",
+            "scope": [
+                "environment",
+                "database",
+                "plugins_themes",
+                "cron",
+                "woocommerce"
+            ],
+            "method": "wc_api",
+            "measurements": {
+                "wc_version": "9.8.5",
+                "hpos_enabled": true,
+                "hpos_sync_state": "unknown",
+                "default_currency": "USD"
+            },
+            "sampling": {
+                "note": "خواندن ثابت‌ها و گزینه‌های پیکربندی ووکامرس؛ بدون دسترسی مستقیم به جداول سفارش.",
+                "limitations": [
+                    "واحد ارز فقط نمایشی است؛ هیچ تبدیل یا جمع‌زنی بین ارزها انجام نمی‌شود."
+                ],
+                "coverage": 1
+            },
+            "freshness": "live",
+            "status": "ok",
+            "error": null
+        },
+        {
+            "source": "woocommerce",
+            "collector_version": "1.0.0",
+            "timestamp_utc": "2026-12-08T11:14:52+00:00",
+            "scope": [
+                "environment",
+                "database",
+                "plugins_themes",
+                "cron",
+                "woocommerce"
+            ],
+            "method": "wp_options+posts",
+            "measurements": {
+                "checkout_page": {
+                    "status": "published",
+                    "mode": "block",
+                    "detail": "صفحه از بلوک‌های ووکامرس استفاده می‌کند."
+                },
+                "cart_page": {
+                    "status": "published",
+                    "mode": "block",
+                    "detail": "صفحه از بلوک‌های ووکامرس استفاده می‌کند."
+                }
+            },
+            "sampling": {
+                "note": "بررسی گزینه‌های صفحات ووکامرس و وضعیت انتشار آن‌ها (بدون ساخت سفارش یا بازدید جریان پرداخت).",
+                "limitations": [],
+                "coverage": 1
+            },
+            "freshness": "live",
+            "status": "ok",
+            "error": null
+        },
+        {
+            "source": "woocommerce",
+            "collector_version": "1.0.0",
+            "timestamp_utc": "2026-12-08T11:14:52+00:00",
+            "scope": [
+                "environment",
+                "database",
+                "plugins_themes",
+                "cron",
+                "woocommerce"
+            ],
+            "method": "wc_logs",
+            "measurements": {
+                "reason": "لاگ‌های ووکامرس در نسخهٔ فعلی خوانده نمی‌شوند (حجم بالا و ریسک داده شخصی)."
+            },
+            "sampling": {
+                "limitations": [
+                    "unknown_reason"
+                ],
+                "coverage": 0
+            },
+            "freshness": "live",
+            "status": "unknown",
+            "error": "لاگ‌های ووکامرس در نسخهٔ فعلی خوانده نمی‌شوند (حجم بالا و ریسک داده شخصی)."
+        }
+    ]
+}

@@ -1,0 +1,11 @@
+PHPUnit 10.5.67 by Sebastian Bergmann and contributors.
+
+Runtime:       PHP 8.3.27
+Configuration: /home/z/my-project/wp-doctor-toolkit/phpunit.xml
+
+................................................................. 65 / 85 ( 76%)
+....................                                              85 / 85 (100%)
+
+Time: 00:00.032, Memory: 25.04 MB
+
+OK (85 tests, 933 assertions)

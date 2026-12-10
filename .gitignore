@@ -16,12 +16,11 @@ desktop.ini
 # Test runner cache
 .phpunit.result.cache
 
-# NOTE (binary assets):
-# The initial source import used a text-only GitHub API channel, so binary
-# assets (assets/fonts/*.woff2, languages/*.mo, tests/evidence/screenshots/*.png)
-# are NOT in this repository yet. Restore them with:
-#
-#   bash scripts/restore-binaries.sh /path/to/wp-doctor-toolkit-1.0.0-rc.1-source.tar.gz
-#   # or: ... /path/to/wp-doctor-toolkit-1.0.0-rc.1.zip /path/to/...-source.tar.gz
-#
-# (SHA-256 verified). See docs/BINARY-ASSETS.md for details.
+# Build output
+/build/
+/dist/
+*.build.zip
+
+# Dependencies
+/node_modules/
+/vendor/
