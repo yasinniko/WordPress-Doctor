@@ -77,7 +77,7 @@ if ( 'pot' === $cmd ) {
                                 $entries[ $string ][ $rel ][] = $line;
                         }
                 }
-                // رشته‌های بدون text-domain در فایل entrypoint (نباشد؛ صرفاً برای اطمینان skip می‌شود).
+                // رشته‌های بدون text-domain در فایل entrypoint (نباید باشد؛ صرفاً برای اطمینان skip می‌شود).
         }
 
         $pot = "# Copyright (C) 2026 wp-doctor-toolkit\n"
@@ -98,7 +98,7 @@ if ( 'pot' === $cmd ) {
                         }
                 }
                 $pot .= '#: ' . implode( ' ', $ref_lines ) . "\n";
-                $pot .= 'msgid "' . addcslashes( $string, "\n\r\t\"\\\\" ) . '"' . "\n";
+                $pot .= 'msgid "' . addcslashes( $string, "\n\r\t\"\\" ) . '"' . "\n";
                 $pot .= 'msgstr ""' . "\n\n";
         }
 
