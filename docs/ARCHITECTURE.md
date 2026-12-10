@@ -52,7 +52,7 @@ docs/                   ← همین مستندات
    │ POST /scans/{id}/step ─►│  acquire_lease (TTL 90s)
    │                          │  اجرای collector بعدی (budget زمان/حجم) ──► فقط خواندن
    │                          │  ذخیرهٔ Evidence (redact تضمینی) ──► گام done
-   │ ◄── progress/message ──│  release_lease
+   │ ◄── progress/message ───│  release_lease
    │  (تکرار تا done)        │  پس از آخرین گام: RuleEngine روی شواهد → Findings → status=completed/partial
    │ GET /scans/{id}/findings|/evidence|/report|/export
 ```
