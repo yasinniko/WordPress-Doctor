@@ -93,9 +93,9 @@
 						log('خطا در اجرای گام؛ دوباره تلاش می‌شود…', 'err');
 						window.setTimeout(step, 1500);
 					});
-				}
-				step();
 			}
+			step();
+		}
 
 		if (startBtn) {
 			startBtn.addEventListener('click', function (e) {
@@ -113,7 +113,7 @@
 					collectors: collectors,
 					with_log_analysis: !!(optLog && optLog.checked),
 					with_query_sampling: !!(optSample && optSample.checked)
-					};
+				};
 				startBtn.disabled = true;
 				cancelled = false;
 				if (logList) { logList.innerHTML = ''; }
@@ -147,12 +147,12 @@
 				cancelled = true;
 				api('scans/' + scanId + '/cancel', { method: 'POST' })
 					.then(function (res) {
-							if (res && res.message_fa) { log(res.message_fa, 'err'); }
-							setProgress(0, i18n.cancelled || 'اسکن لغو شد.');
-							if (cancelBtn) { cancelBtn.hidden = true; }
-							if (startBtn) { startBtn.disabled = false; }
-						});
-				});
+						if (res && res.message_fa) { log(res.message_fa, 'err'); }
+						setProgress(0, i18n.cancelled || 'اسکن لغو شد.');
+						if (cancelBtn) { cancelBtn.hidden = true; }
+						if (startBtn) { startBtn.disabled = false; }
+					});
+			});
 		}
 	}
 
