@@ -161,22 +161,39 @@ final class EnvironmentCollector extends BaseCollector {
                 $allowlist  = is_array( $settings['log_allowlist'] ) ? $settings['log_allowlist'] : array();
                 $tail_lines = (int) $settings['log_tail_lines'];
 
-                $results = array();
+                // سقف کل I/O لاگ در یک اسکن (مجموع همهٔ فایل‌ها) — R004 Phase 6.
+                $total_io_budget = 16 * 1048576;
+
+                $results   = array();
                 $all_lines = array();
+                $bytes_read_total = 0;
+                $io_capped = false;
 
                 foreach ( $allowlist as $path ) {
                         $validation = LogPathValidator::validate( (string) $path, $allowlist );
                         $entry = array(
-                                'requested' => Redactor::redact_path( (string) $path ),
-                                'allowed'   => $validation['allowed'],
-                                'reason'    => $validation['reason'],
+                                'requested'  => Redactor::redact_path( (string) $path ),
+                                'allowed'    => $validation['allowed'],
+                                'reason'     => $validation['reason'],
                                 'size_bytes' => $validation['size'],
                         );
 
                         if ( $validation['allowed'] && is_string( $validation['path'] ) ) {
+                                if ( $bytes_read_total >= $total_io_budget ) {
+                                        // سقف I/O پر شده — فایل بعدی خوانده نمی‌شود.
+                                        $entry['allowed']       = false;
+                                        $entry['reason']        = 'سقف کل خواندن لاگ در این اسکن (۱۶ مگابایت) پر شده است.';
+                                        $entry['io_skipped']    = true;
+                                        $io_capped              = true;
+                                        $results[] = $entry;
+                                        continue;
+                                }
                                 $lines = LogPathValidator::tail( $validation['path'], min( $tail_lines, LogPathValidator::MAX_TAIL_LINES ) );
                                 $entry['lines_read'] = count( $lines );
-                                $all_lines           = array_merge( $all_lines, $lines );
+                                foreach ( $lines as $line ) {
+                                        $bytes_read_total += strlen( (string) $line ) + 1;
+                                }
+                                $all_lines = array_merge( $all_lines, $lines );
 
                                 $analysis = $this->summarize_lines( $lines );
                                 $entry = array_merge( $entry, $analysis );
@@ -185,21 +202,27 @@ final class EnvironmentCollector extends BaseCollector {
                 }
 
                 $measurements = array(
-                        'files'   => $results,
-                        'summary' => $this->summarize_lines( $all_lines ),
+                        'files'          => $results,
+                        'summary'        => $this->summarize_lines( $all_lines ),
+                        'log_io_bytes'   => $bytes_read_total,
+                        'log_io_capped'  => $io_capped,
                 );
 
                 $total = count( $all_lines );
+                $limitations = array(
+                        'فقط انتهای فایل خوانده شده؛ خطاهای قدیمی‌تر دیده نمی‌شوند.',
+                        'زمان‌های درج در لاگ به timezone سرور هستند و ممکن است با سایت یکی نباشند.',
+                );
+                if ( $io_capped ) {
+                        $limitations[] = 'برخی فایل‌ها به دلیل سقف کل I/O لاگ خوانده نشدند.';
+                }
                 return Evidence::make(
                         $this->id(),
                         'log_tail',
                         $measurements,
                         $this->sampling_note(
-                                sprintf( 'خواندن انتهای لاگ‌های مجاز (حداکثر %d خط از هر فایل، سقف ۸ مگابایت).', $tail_lines ),
-                                array(
-                                        'فقط انتهای فایل خوانده شده؛ خطاهای قدیمی‌تر دیده نمی‌شوند.',
-                                        'زمان‌های درج در لاگ به timezone سرور هستند و ممکن است با سایت یکی نباشند.',
-                                ),
+                                sprintf( 'خواندن انتهای لاگ‌های مجاز (حداکثر %d خط از هر فایل، سقف ۸ مگابایت هر فایل و ۱۶ مگابایت مجموع).', $tail_lines ),
+                                $limitations,
                                 min( 1.0, $total / max( 1, $tail_lines ) )
                         )
                 );

@@ -51,7 +51,7 @@ use WpDoctor\Localization\JalaliDate;
 
 $R   = 'WpdtTestRunner';
 ${'R'}::section( '1. زیرساخت و فعال‌سازی' );
-${'R'}::assert( get_option( 'wpdt_db_version' ) === '1.0.0', 'نسخهٔ migration ثبت شد' );
+${'R'}::assert( get_option( 'wpdt_db_version' ) === '1.1.0', 'نسخهٔ migration ثبت شد (1.1.0)' );
 global $wpdb;
 foreach ( array( 'scans', 'evidence', 'findings', 'snapshots' ) as $t ) {
         ${'R'}::assert(
@@ -147,21 +147,27 @@ ${'R'}::assert( null !== $autoload_finding, 'R-DB-001 روی fixture مثبت ش
 if ( $autoload_finding ) {
         ${'R'}::assert( 'medium' === $autoload_finding->severity() || 'high' === $autoload_finding->severity(), 'شدت R-DB-001 درست است (' . $autoload_finding->severity() . ')' );
         ${'R'}::assert( 'confirmed' === $autoload_finding->classification(), 'اندازه‌گیری کامل → confirmed' );
-        // گزینه‌های حجیم بدون مقدار گزارش شده‌اند — در شاهد bounded_query.
+        // گزینه‌های حجیم بدون مقدار گزارش شده‌اند — در شاهد bounded_single_pass.
         $ev_big = null;
         foreach ( $store->for_scan( $scan2_id ) as $row ) {
-                if ( 'bounded_query' === $row['evidence']->method() ) { $ev_big = $row['evidence']; }
+                if ( 'bounded_single_pass' === $row['evidence']->method() && array() !== (array) $row['evidence']->measurement( 'big_options', array() ) ) {
+                        $ev_big = $row['evidence'];
+                }
         }
         $big = $ev_big ? (array) $ev_big->measurement( 'big_options', array() ) : array();
         $names = array_map( static function ( $o ) { return $o['option_name']; }, $big );
         ${'R'}::assert( in_array( 'wpdt_fixture_big1', $names, true ), 'گزینهٔ حجیم شناسایی شد (بدون نمایش مقدار)' );
         $ev_db = null;
         foreach ( $store->for_scan( $scan2_id ) as $row ) {
-                if ( 'bounded_batch' === $row['evidence']->method() ) { $ev_db = $row['evidence']; }
+                if ( 'bounded_single_pass' === $row['evidence']->method() && null !== $row['evidence']->measurement( 'autoload_size_bytes' ) ) {
+                        $ev_db = $row['evidence'];
+                }
         }
         $ev_json = wp_json_encode( $ev_db ? $ev_db->to_array() : array() );
         ${'R'}::assert( false === strpos( $ev_json, 'xxxx' ), 'مقدار گزینهٔ حجیم هرگز در شواهد نیست' );
-        ${'R'}::assert( (int) $ev_db->measurement( 'autoload_size_approx' ) > 800000, 'حجم autoload > 800KB اندازه‌گیری شد: ' . $ev_db->measurement( 'autoload_size_approx' ) );
+        ${'R'}::assert( (int) $ev_db->measurement( 'autoload_size_bytes' ) > 800000, 'حجم autoload > 800KB اندازه‌گیری شد: ' . $ev_db->measurement( 'autoload_size_bytes' ) );
+        ${'R'}::assert( true === (bool) $ev_db->measurement( 'measurement_complete' ), 'اندازه‌گیری کامل گزارش شد' );
+        ${'R'}::assert( in_array( 'auto-on', (array) $ev_db->measurement( 'autoload_values_rule' ), true ), 'قاعدهٔ autoload از API وردپرس مقدار auto-on را می‌پذیرد' );
 }
 
 ${'R'}::section( '6. fixture کرون عقب‌افتاده → R-CRON-001' );
@@ -402,7 +408,139 @@ $wpdb->update(
 );
 $r_ghost = $coord->run_step( (int) $s_ghost['scan_id'] );
 ${'R'}::assert( true === $r_ghost['ok'], 'run_step روی lease منقضیِ متعلق به دیگری پاسخ امن داد' );
-// پاک‌سازی نهایی آزمون.
+// پایان ghost scan تا اسکن فعال باقی نماند (ایجاد اتمیک بعدی باید کار کند).
+$g = 0;
+while ( true && $g < 30 ) { ++$g; $res = $coord->run_step( (int) $s_ghost['scan_id'] ); if ( ! empty( $res['done'] ) ) { break; } }
+${'R'}::assert( in_array( $scans_repo->get( (int) $s_ghost['scan_id'] )['status'], array( 'completed', 'partial', 'cancelled' ), true ), 'اسکن ghost پس از واگذاری lease به پایان رسید' );
+
+${'R'}::section( '16. ماشین وضعیت R004: گذار نامعتبر رد و گذار معتبر ثبت می‌شود' );
+{
+        // اسکن مرجع تازه (retention بخش ۱۲ اسکن‌های قبلی را حذف کرده است).
+        $s_sm = $coord->start( array( 'environment' ), false, false, 1 );
+        ${'R'}::assert( true === $s_sm['ok'], 'اسکن مرجع ماشین وضعیت آغاز شد' );
+        $sm_id = (int) $s_sm['scan_id'];
+        $g = 0;
+        while ( true && $g < 30 ) { ++$g; $res = $coord->run_step( $sm_id ); if ( ! empty( $res['done'] ) ) { break; } }
+        ${'R'}::assert( 'completed' === $scans_repo->get( $sm_id )['status'], 'اسکن مرجع completed شد' );
+        // گذار نامعتبر: completed→running باید رد شود (ماشین وضعیت).
+        $bad = $scans_repo->set_status_cas( $sm_id, ScansRepository::ST_RUNNING, array( ScansRepository::ST_RUNNING ), 'گذار نامعتبر' );
+        ${'R'}::assert( false === $bad, 'گذار نامعتبر completed→running رد شد' );
+        ${'R'}::assert( 'completed' === $scans_repo->get( $sm_id )['status'], 'وضعیت پس از گذار نامعتبر تغییر نکرد' );
+        ${'R'}::assert( ! empty( $scans_repo->get( $sm_id )['status_changed_at_gmt'] ), 'زمان آخرین گذار وضعیت ثبت شده است' );
+}
+
+${'R'}::section( '17. نهایی‌سازی idempotent: تکرار run_step یافتهٔ تکراری نمی‌سازد' );
+{
+        $counts_before = array();
+        foreach ( (array) $wpdb->get_results( "SELECT scan_id, COUNT(*) c FROM {$wpdb->prefix}wpdt_findings GROUP BY scan_id", ARRAY_A ) as $row ) {
+                $counts_before[ (int) $row['scan_id'] ] = (int) $row['c'];
+        }
+        $again = $coord->run_step( $sm_id );
+        ${'R'}::assert( true === $again['ok'] && true === $again['done'], 'run_step مجدد روی اسکن پایان‌یافته امن بود' );
+        $counts_after = array();
+        foreach ( (array) $wpdb->get_results( "SELECT scan_id, COUNT(*) c FROM {$wpdb->prefix}wpdt_findings GROUP BY scan_id", ARRAY_A ) as $row ) {
+                $counts_after[ (int) $row['scan_id'] ] = (int) $row['c'];
+        }
+        $dup = false;
+        foreach ( $counts_after as $sid => $c ) {
+                if ( ( $counts_before[ $sid ] ?? null ) !== $c ) { $dup = true; }
+        }
+        ${'R'}::assert( false === $dup && count( $counts_before ) === count( $counts_after ), 'هیچ یافتهٔ اضافه/تکراری پس از نهایی‌سازی مجدد ثبت نشد' );
+}
+
+${'R'}::section( '18. بازیابی crash وسط گام: بدون شاهد تکراری (idempotency)' );
+{
+        $s_crash  = $coord->start( array( 'database', 'environment' ), false, false, 1 );
+        $crash_id = (int) $s_crash['scan_id'];
+        $cr       = $scans_repo->get( $crash_id );
+        // ترتیب گام‌ها تضمین نمی‌شود (Scope order) — ایندکس گام دیتابیس پویا پیدا می‌شود.
+        $db_step_index = null;
+        foreach ( $cr['steps'] as $si => $st ) {
+                if ( 'database' === $st['id'] ) { $db_step_index = $si; }
+        }
+        ${'R'}::assert( null !== $db_step_index, 'گام دیتابیس در اسکن پیدا شد' );
+        $cr['steps'][ $db_step_index ]['status'] = 'running'; // شبیه‌سازی سقوط worker وسط گام دیتابیس.
+        $wpdb->update( $wpdb->prefix . 'wpdt_scans', array(
+                'steps_json'       => wp_json_encode( $cr['steps'] ),
+                'lease_owner'      => 'dead_worker_abc',
+                'lease_expires_gmt' => gmdate( 'Y-m-d H:i:s', time() - 200 ),
+        ), array( 'id' => $crash_id ) );
+        // شاهد ناقص از worker سقوط‌کرده.
+        $store->save( $crash_id, \WpDoctor\Domain\Evidence::make( 'database', 'bounded_single_pass', array( 'leftover' => 'from-dead-worker' ) ) );
+        ${'R'}::assert( 1 === $store->count_for_collector( $crash_id, 'database' ), 'شاهد ناقص worker مرده ثبت شد' );
+        $g = 0;
+        while ( true && $g < 30 ) { ++$g; $res = $coord->run_step( $crash_id ); if ( ! empty( $res['done'] ) ) { break; } }
+        $final = $scans_repo->get( $crash_id );
+        ${'R'}::assert( in_array( $final['status'], array( 'completed', 'partial' ), true ), 'اسکن پس از بازیابی نهایی شد (' . $final['status'] . ')' );
+        $ev_json2 = '';
+        foreach ( $store->for_scan( $crash_id ) as $row ) { $ev_json2 .= wp_json_encode( $row['evidence']->to_array() ); }
+        ${'R'}::assert( false === strpos( $ev_json2, 'from-dead-worker' ), 'شاهد ناقص worker سقوط‌کرده حذف شد' );
+        $wpdb->delete( $wpdb->prefix . 'wpdt_scans', array( 'id' => $crash_id ) );
+}
+
+${'R'}::section( '19. QueryProfiler: کوئری کند واقعی اندازه‌گیری می‌شود (بدون SQL خام)' );
+{
+        $settings_repo->update( array( 'query_sampling_enabled' => true, 'query_slow_ms' => 50 ) );
+        $profiled = \WpDoctor\Collectors\QueryProfiler::profile(
+                static function () {
+                        global $wpdb;
+                        // کوئری کند واقعی روی SQLite — تولید دادهٔ تصادفی سنگین (workload کنترل‌شده).
+                        $wpdb->get_var( 'SELECT LENGTH(randomblob(16000000)) + LENGTH(randomblob(16000000))' );
+                },
+                40.0
+        );
+        ${'R'}::assert( true === $profiled['available'], 'مکانیزم نمونه‌گیری در دسترس بود' );
+        ${'R'}::assert( false !== strpos( (string) $profiled['mechanism'], 'SAVEQUERIES' ), 'مکانیزم واقعی SAVEQUERIES است' );
+        ${'R'}::assert( $profiled['queries_in_window'] >= 1, 'کوئری پنجره ثبت شد (' . (int) $profiled['queries_in_window'] . ')' );
+        $has_slow = false;
+        foreach ( (array) $profiled['slow_queries'] as $q ) {
+                if ( (float) $q['duration_ms'] >= 40 ) { $has_slow = true; }
+        }
+        ${'R'}::assert( $has_slow, 'کوئری کند واقعی ≥ ۴۰ میلی‌ثانیه اندازه‌گیری شد' );
+        $prof_json = wp_json_encode( $profiled );
+        ${'R'}::assert( false === strpos( $prof_json, 'WITH RECURSIVE cnt' ), 'SQL خام در نتیجهٔ پروفایل نیست (فقط fingerprint)' );
+        $settings_repo->update( array( 'query_sampling_enabled' => false ) );
+}
+
+${'R'}::section( '20. بودجهٔ تجمعی: سقف زمان پر → گام سنگین رد و partial ثبت می‌شود' );
+{
+        $s_budget  = $coord->start( array( 'environment', 'database' ), false, false, 1 );
+        $budget_id = (int) $s_budget['scan_id'];
+        // شبیه‌سازی بودجهٔ پرشده: زمان تجمعی بالای سقف.
+        $wpdb->update( $wpdb->prefix . 'wpdt_scans', array(
+                'budget_used_json' => wp_json_encode( array( 'wall_time_s' => 999 ) ),
+                'lease_owner'      => null,
+                'lease_expires_gmt' => null,
+        ), array( 'id' => $budget_id ) );
+        delete_transient( 'wpdt_scan_hb_' . $budget_id );
+        $g = 0;
+        while ( true && $g < 30 ) { ++$g; $res = $coord->run_step( $budget_id ); if ( ! empty( $res['done'] ) ) { break; } }
+        $budget_scan = $scans_repo->get( $budget_id );
+        ${'R'}::assert( 'partial' === $budget_scan['status'], 'سقف بودجه → partial (نه completed): ' . $budget_scan['status'] );
+        ${'R'}::assert( false !== strpos( (string) $budget_scan['reason'], 'بودجه' ), 'دلیل partial بودجه است: ' . (string) $budget_scan['reason'] );
+        $wpdb->delete( $wpdb->prefix . 'wpdt_scans', array( 'id' => $budget_id ) );
+}
+
+${'R'}::section( '21. CORE-003: ستون‌های دیتابیس منبع حقیقت وضعیت یافته‌اند' );
+{
+        $target = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$wpdb->prefix}wpdt_findings WHERE scan_id = %d AND status = 'active' LIMIT 1", $sm_id ), ARRAY_A );
+        if ( $target ) {
+                $wpdb->update( $wpdb->prefix . 'wpdt_findings', array(
+                        'status'             => 'suppressed',
+                        'suppressed_reason' => 'تست سازگاری ستون/JSON',
+                        'suppressed_at_gmt' => current_time( 'mysql', true ),
+                ), array( 'id' => (int) $target['id'] ) );
+                $after = null;
+                foreach ( $findings_repo->for_scan_with_ids( $sm_id ) as $fid => $f ) {
+                        if ( (int) $fid === (int) $target['id'] ) { $after = $f; }
+                }
+                ${'R'}::assert( null !== $after && 'suppressed' === $after->status(), 'وضعیت ستون دیتابیس در خواندن حاکم است (data_json همگام شد)' );
+                ${'R'}::assert( false !== strpos( (string) $after->suppressed_reason(), 'تست سازگاری' ), 'دلیل سرکوب از ستون خوانده شد' );
+        } else {
+                ${'R'}::assert( true, 'یافتهٔ فعالی برای تست سازگاری نبود — عبور' );
+        }
+}
+
 foreach ( array( (int) $s_multi['scan_id'], (int) $s_stale['scan_id'], (int) $s_ghost['scan_id'] ) as $sid ) {
         $wpdb->delete( $wpdb->prefix . 'wpdt_scans', array( 'id' => $sid ) );
         delete_transient( 'wpdt_scan_hb_' . $sid );

@@ -1,0 +1,160 @@
+{
+    "dev": {
+        "R-DB-001": {
+            "TP": 6,
+            "FP": 0,
+            "TN": 4,
+            "FN": 0,
+            "unknown": 2,
+            "dataset_size": 12,
+            "precision": 1,
+            "recall": 1,
+            "f1": 1
+        },
+        "R-ENV-001": {
+            "TP": 6,
+            "FP": 0,
+            "TN": 5,
+            "FN": 0,
+            "unknown": 2,
+            "dataset_size": 13,
+            "precision": 1,
+            "recall": 1,
+            "f1": 1
+        },
+        "R-CRON-001": {
+            "TP": 7,
+            "FP": 0,
+            "TN": 4,
+            "FN": 0,
+            "unknown": 1,
+            "dataset_size": 12,
+            "precision": 1,
+            "recall": 1,
+            "f1": 1
+        },
+        "R-CRON-002": {
+            "TP": 5,
+            "FP": 0,
+            "TN": 5,
+            "FN": 0,
+            "unknown": 2,
+            "dataset_size": 12,
+            "precision": 1,
+            "recall": 1,
+            "f1": 1
+        },
+        "R-LOG-001": {
+            "TP": 6,
+            "FP": 0,
+            "TN": 6,
+            "FN": 0,
+            "unknown": 0,
+            "dataset_size": 12,
+            "precision": 1,
+            "recall": 1,
+            "f1": 1
+        },
+        "R-DB-002": {
+            "TP": 4,
+            "FP": 0,
+            "TN": 7,
+            "FN": 0,
+            "unknown": 1,
+            "dataset_size": 12,
+            "precision": 1,
+            "recall": 1,
+            "f1": 1
+        },
+        "R-WOO-001": {
+            "TP": 5,
+            "FP": 0,
+            "TN": 7,
+            "FN": 0,
+            "unknown": 0,
+            "dataset_size": 12,
+            "precision": 1,
+            "recall": 1,
+            "f1": 1
+        }
+    },
+    "holdout": {
+        "R-DB-001": {
+            "TP": 2,
+            "FP": 0,
+            "TN": 1,
+            "FN": 0,
+            "unknown": 0,
+            "dataset_size": 3,
+            "precision": 1,
+            "recall": 1,
+            "f1": 1
+        },
+        "R-ENV-001": {
+            "TP": 2,
+            "FP": 0,
+            "TN": 1,
+            "FN": 0,
+            "unknown": 0,
+            "dataset_size": 3,
+            "precision": 1,
+            "recall": 1,
+            "f1": 1
+        },
+        "R-CRON-001": {
+            "TP": 1,
+            "FP": 0,
+            "TN": 1,
+            "FN": 0,
+            "unknown": 1,
+            "dataset_size": 3,
+            "precision": 1,
+            "recall": 1,
+            "f1": 1
+        },
+        "R-CRON-002": {
+            "TP": 1,
+            "FP": 0,
+            "TN": 2,
+            "FN": 0,
+            "unknown": 0,
+            "dataset_size": 3,
+            "precision": 1,
+            "recall": 1,
+            "f1": 1
+        },
+        "R-LOG-001": {
+            "TP": 1,
+            "FP": 0,
+            "TN": 2,
+            "FN": 0,
+            "unknown": 0,
+            "dataset_size": 3,
+            "precision": 1,
+            "recall": 1,
+            "f1": 1
+        },
+        "R-DB-002": {
+            "TP": 1,
+            "FP": 0,
+            "TN": 2,
+            "FN": 0,
+            "unknown": 0,
+            "dataset_size": 3,
+            "precision": 1,
+            "recall": 1,
+            "f1": 1
+        },
+        "R-WOO-001": {
+            "TP": 1,
+            "FP": 0,
+            "TN": 2,
+            "FN": 0,
+            "unknown": 0,
+            "dataset_size": 3,
+            "precision": 1,
+            "recall": 1,
+            "f1": 1
+        }
+    }
+}

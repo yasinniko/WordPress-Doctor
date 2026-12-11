@@ -5,114 +5,274 @@ namespace WpDoctor\Tests\Unit;
 use PHPUnit\Framework\TestCase;
 use WpDoctor\Security\LogPathValidator;
 
-/** تست LogPathValidator — traversal، symlink، allowlist، اندازه و tail. */
+/**
+ * تست LogPathValidator — WPD-SEC-002/003 (R004).
+ *
+ * معیار پذیرش: «تعداد خط» به‌تنهایی معیار نیست؛ محتوای دقیق و ترتیب
+ * خطوط در همهٔ حالت‌ها assert می‌شود (نیازمندی مرجع بازبین مستقل).
+ */
 final class LogPathValidatorTest extends TestCase {
 
-        private $tmp_dir;
+        private $tmp_dir = '';
 
         protected function setUp(): void {
-                $this->tmp_dir = sys_get_temp_dir() . '/wpdt-log-test-' . uniqid();
-                mkdir( $this->tmp_dir . '/sub', 0777, true );
-                file_put_contents( $this->tmp_dir . '/app.log', str_repeat( "[date] PHP Warning: test\n", 400 ) );
-                file_put_contents( $this->tmp_dir . '/huge.log', str_repeat( 'x', 100 ) );
-                // فایل بزرگتر از سقف (۸MB) — با تولید کم‌هزینه.
-                $fp = fopen( $this->tmp_dir . '/huge.log', 'wb' );
-                fseek( $fp, LogPathValidator::MAX_FILE_SIZE + 1024 );
-                fwrite( $fp, 'x' );
-                fclose( $fp );
+                $this->tmp_dir = sys_get_temp_dir() . '/wpdt-logval-' . uniqid( '', true );
+                mkdir( $this->tmp_dir, 0777, true );
         }
 
         protected function tearDown(): void {
-                @unlink( $this->tmp_dir . '/app.log' );
-                @unlink( $this->tmp_dir . '/huge.log' );
-                @unlink( $this->tmp_dir . '/link.log' );
-                @unlink( $this->tmp_dir . '/sub/deep.log' );
-                @rmdir( $this->tmp_dir . '/sub' );
-                @rmdir( $this->tmp_dir );
+                if ( is_dir( $this->tmp_dir ) ) {
+                        foreach ( (array) glob( $this->tmp_dir . '/*' ) as $f ) {
+                                if ( is_file( (string) $f ) ) {
+                                        @chmod( (string) $f, 0644 );
+                                        @unlink( (string) $f );
+                                }
+                        }
+                        @rmdir( $this->tmp_dir );
+                }
         }
 
-        public function test_sanitize_allowlist_rejects_relative_paths(): void {
-                $result = LogPathValidator::sanitize_allowlist( array( 'wp-content/debug.log', '/abs/path/log.log', '' ) );
-                $this->assertSame( array( '/abs/path/log.log' ), $result['clean'] );
-                $this->assertContains( 'wp-content/debug.log', $result['rejected'] );
+        private function make_file( string $name, string $content ): string {
+                $path = $this->tmp_dir . '/' . $name;
+                file_put_contents( $path, $content );
+                return $path;
         }
 
-        public function test_sanitize_resolves_traversal(): void {
-                // '..' یک پوشه حذف می‌کند: /var/www/../../etc/passwd → /etc/passwd
-                $result = LogPathValidator::sanitize_allowlist( array( '/var/www/../../etc/passwd' ) );
-                $this->assertSame( array( '/etc/passwd' ), $result['clean'] );
+        // ---------------- نیازمندی مرجع بازبین (خط ۳ و ۴) ----------------
+
+        public function test_reference_case_four_lines_tail_two_returns_line3_and_line4(): void {
+                $path = $this->make_file( 'reference.log', "line-1\nline-2\nline-3\nline-4" );
+                $out  = LogPathValidator::tail( $path, 2 );
+                $this->assertSame( array( 'line-3', 'line-4' ), $out, 'ref: بازبین مستقل این مورد را گزارش کرده بود' );
         }
 
-        public function test_validate_allowed_path(): void {
-                $allow = array( $this->tmp_dir . '/app.log' );
-                $v = LogPathValidator::validate( $this->tmp_dir . '/app.log', $allow );
-                $this->assertTrue( $v['allowed'] );
-                $this->assertSame( realpath( $this->tmp_dir . '/app.log' ), $v['path'] );
+        // ---------------- حالت‌های پایه ----------------
+
+        public function test_empty_file_returns_empty_array(): void {
+                $path = $this->make_file( 'empty.log', '' );
+                $this->assertSame( array(), LogPathValidator::tail( $path, 10 ) );
+        }
+
+        public function test_single_line_file_without_newline(): void {
+                $path = $this->make_file( 'one.log', 'only-line' );
+                $this->assertSame( array( 'only-line' ), LogPathValidator::tail( $path, 10 ) );
+        }
+
+        public function test_single_line_file_with_trailing_newline(): void {
+                $path = $this->make_file( 'one-nl.log', "only-line\n" );
+                $this->assertSame( array( 'only-line' ), LogPathValidator::tail( $path, 10 ) );
+        }
+
+        public function test_four_distinct_lines_tail_all(): void {
+                $path = $this->make_file( 'four.log', "alpha\nbeta\ngamma\ndelta" );
+                $this->assertSame( array( 'alpha', 'beta', 'gamma', 'delta' ), LogPathValidator::tail( $path, 10 ) );
+        }
+
+        public function test_trailing_newline_produces_no_phantom_empty_line(): void {
+                $path = $this->make_file( 'trailing.log', "a\nb\nc\nd\n" );
+                $this->assertSame( array( 'c', 'd' ), LogPathValidator::tail( $path, 2 ) );
+        }
+
+        public function test_distinct_content_exact_order_asserted(): void {
+                // محتوای متمایز برای جلوگیری از موفقیت تصادفی (فراخوانی مجدد با مقادیر متفاوت).
+                $path = $this->make_file( 'distinct.log', "error-A\nerror-B\nerror-C\nerror-D\nerror-E" );
+                $this->assertSame( array( 'error-D', 'error-E' ), LogPathValidator::tail( $path, 2 ) );
+                $this->assertSame( array( 'error-B', 'error-C', 'error-D', 'error-E' ), LogPathValidator::tail( $path, 4 ) );
+                $this->assertSame( array( 'error-E' ), LogPathValidator::tail( $path, 1 ) );
+        }
+
+        // ---------------- CRLF / LF ----------------
+
+        public function test_crlf_file_tail_exact(): void {
+                $path = $this->make_file( 'crlf.log', "one\r\ntwo\r\nthree\r\nfour" );
+                $this->assertSame( array( 'three', 'four' ), LogPathValidator::tail( $path, 2 ) );
+        }
+
+        public function test_mixed_lf_crlf_file_tail_exact(): void {
+                $path = $this->make_file( 'mixed.log', "one\ntwo\r\nthree\nfour\r\n" );
+                $this->assertSame( array( 'three', 'four' ), LogPathValidator::tail( $path, 2 ) );
+        }
+
+        // ---------------- مرز chunk و خطوط بزرگ ----------------
+
+        public function test_chunk_boundary_exact_lines(): void {
+                // فایل بزرگ‌تر از چند chunk (۶۴ KiB) با خطوط شماره‌دار.
+                $lines = array();
+                for ( $i = 1; $i <= 10000; $i++ ) {
+                        $lines[] = sprintf( 'log-entry-%05d', $i );
+                }
+                $path = $this->make_file( 'big.log', implode( "\n", $lines ) );
+                $out  = LogPathValidator::tail( $path, 500 );
+                $this->assertCount( 500, $out );
+                $this->assertSame( 'log-entry-09501', $out[0] );
+                $this->assertSame( 'log-entry-10000', $out[499] );
+        }
+
+        public function test_line_larger_than_chunk(): void {
+                // یک خط ۲۰۰KB + دو خط عادی بعد از آن؛ آخرین ۲ خط دقیق.
+                $huge_line = str_repeat( 'X', 200000 );
+                $content   = "start\n" . $huge_line . "\nfinal-1\nfinal-2\n";
+                $path      = $this->make_file( 'hugeline.log', $content );
+                $out       = LogPathValidator::tail( $path, 2 );
+                $this->assertSame( array( 'final-1', 'final-2' ), $out );
+
+                // خط حجیم خودش هم با سقف طول در خروجی می‌آید (آخرین ۳ خط).
+                $out3 = LogPathValidator::tail( $path, 3 );
+                $this->assertCount( 3, $out3 );
+                $this->assertSame( 'final-1', $out3[1] );
+                $this->assertSame( 'final-2', $out3[2] );
+                $this->assertLessThanOrEqual( 8192, strlen( $out3[0] ) );
+                $this->assertStringEndsWith( 'XXXX', $out3[0] );
+        }
+
+        public function test_only_one_huge_line_returns_bounded_tail(): void {
+                // فایل تک‌خطی حجیم: فقط دنبالهٔ انتهایی محدود برگردانده می‌شود (سقف ۸KB).
+                $content = str_repeat( 'Z', 400000 );
+                $path    = $this->make_file( 'onehuge.log', $content );
+                $out     = LogPathValidator::tail( $path, 10 );
+                $this->assertCount( 1, $out );
+                $this->assertLessThanOrEqual( 8192, strlen( $out[0] ) );
+                $this->assertStringEndsWith( 'ZZZZ', $out[0] );
+        }
+
+        public function test_file_larger_than_read_budget_no_newline(): void {
+                // فایل ۹MB بدون newline: سقف I/O ۸MB اعمال می‌شود؛ خروجی محدود است.
+                $content = str_repeat( 'Q', 9 * 1024 * 1024 );
+                $path    = $this->make_file( 'huge-nonl.log', $content );
+                $out     = LogPathValidator::tail( $path, 500 );
+                $this->assertCount( 1, $out );
+                $this->assertLessThanOrEqual( 8192, strlen( $out[0] ) );
+                $this->assertStringEndsWith( 'QQQQ', $out[0] );
+                unset( $content );
+        }
+
+        public function test_memory_stays_bounded_for_large_file(): void {
+                $lines = array();
+                for ( $i = 1; $i <= 20000; $i++ ) {
+                        $lines[] = 'padding-' . str_repeat( 'p', 100 ) . '-' . $i;
+                        if ( $i % 500 === 0 ) {
+                                $lines[] = '';
+                        }
+                }
+                $path   = $this->make_file( 'mem.log', implode( "\n", $lines ) );
+                $before = memory_get_usage( true );
+                $out    = LogPathValidator::tail( $path, 100 );
+                $after  = memory_get_usage( true );
+                $this->assertCount( 100, $out );
+                // حافظهٔ اضافی نباید از مرتبهٔ چند برابر خروجی باشد (نه کل فایل).
+                $this->assertLessThan( 48 * 1048576, $after - $before );
+                unset( $lines );
+        }
+
+        // ---------------- encoding و محتوای باینری ----------------
+
+        public function test_invalid_encoding_bytes_returned_without_crash(): void {
+                $path = $this->make_file( 'binary.log', "good-1\n\xB1\x31\xB2\x32\ngood-2" );
+                $out  = LogPathValidator::tail( $path, 5 );
+                $this->assertCount( 3, $out );
+                $this->assertSame( "good-1", $out[0] );
+                $this->assertSame( "\xB1\x31\xB2\x32", $out[1] );
+                $this->assertSame( "good-2", $out[2] );
+        }
+
+        // ---------------- خطای I/O و تغییر فایل ----------------
+
+        public function test_missing_file_returns_empty(): void {
+                $this->assertSame( array(), LogPathValidator::tail( $this->tmp_dir . '/nope.log', 10 ) );
+        }
+
+        public function test_unreadable_file_returns_empty(): void {
+                if ( is_windows_like() ) {
+                        $this->markTestSkipped( 'permission bits on non-posix fs' );
+                }
+                $path = $this->make_file( 'perm.log', "a\nb\nc" );
+                chmod( $path, 0000 );
+                $this->assertSame( array(), LogPathValidator::tail( $path, 10 ) );
+                chmod( $path, 0644 ); // برای tearDown.
+        }
+
+        public function test_directory_path_returns_empty(): void {
+                $this->assertSame( array(), LogPathValidator::tail( $this->tmp_dir, 10 ) );
+        }
+
+        // ---------------- validate() — امنیت مسیر (WPD-SEC-003) ----------------
+
+        public function test_validate_allows_exact_allowlisted_file(): void {
+                $path = $this->make_file( 'app.log', "l1\nl2" );
+                $out  = LogPathValidator::validate( $path, array( $path ) );
+                $this->assertTrue( $out['allowed'] );
+                $this->assertSame( $path, $out['path'] );
+        }
+
+        public function test_validate_allows_direct_child_of_allowlisted_dir(): void {
+                $path = $this->make_file( 'app.log', "l1" );
+                $out  = LogPathValidator::validate( $path, array( $this->tmp_dir ) );
+                $this->assertTrue( $out['allowed'] );
+        }
+
+        public function test_validate_rejects_subdirectory_child(): void {
+                $path = $this->make_file( 'app.log', "l1" );
+                $sub  = $this->tmp_dir . '/sub';
+                mkdir( $sub );
+                file_put_contents( $sub . '/deep.log', "x" );
+                $out = LogPathValidator::validate( $sub . '/deep.log', array( $this->tmp_dir ) );
+                $this->assertFalse( $out['allowed'] );
+                @unlink( $sub . '/deep.log' );
+                @rmdir( $sub );
         }
 
         public function test_validate_rejects_path_outside_allowlist(): void {
-                $allow = array( $this->tmp_dir . '/app.log' );
-                $v = LogPathValidator::validate( $this->tmp_dir . '/sub/other.log', $allow );
-                $this->assertFalse( $v['allowed'] );
-                $this->assertNotNull( $v['reason'] );
+                $path = $this->make_file( 'app.log', "l1" );
+                $out  = LogPathValidator::validate( $path, array( $this->tmp_dir . '-other' ) );
+                $this->assertFalse( $out['allowed'] );
         }
 
-        public function test_validate_rejects_nonexistent(): void {
-                $v = LogPathValidator::validate( $this->tmp_dir . '/nope.log', array( $this->tmp_dir . '/nope.log' ) );
-                $this->assertFalse( $v['allowed'] );
+        public function test_validate_rejects_nul_byte(): void {
+                $out = LogPathValidator::validate( "/etc/pass\0wd", array( '/etc' ) );
+                $this->assertFalse( $out['allowed'] );
         }
 
-        public function test_validate_rejects_directory(): void {
-                $v = LogPathValidator::validate( $this->tmp_dir, array( $this->tmp_dir ) );
-                $this->assertFalse( $v['allowed'] );
+        public function test_sanitize_rejects_urls_and_wrappers(): void {
+                $raw   = array( 'http://evil/x.log', 'file:///etc/passwd', 'php://input', '\\\\smb\\share\\a.log', '../relative.log' );
+                $out   = LogPathValidator::sanitize_allowlist( $raw );
+                $this->assertSame( array(), $out['clean'] );
+                $this->assertCount( 5, $out['rejected'] );
         }
 
-        public function test_validate_rejects_symlink(): void {
-                symlink( $this->tmp_dir . '/app.log', $this->tmp_dir . '/link.log' );
-                $v = LogPathValidator::validate( $this->tmp_dir . '/link.log', array( $this->tmp_dir . '/app.log' ) );
-                $this->assertFalse( $v['allowed'] );
+        public function test_sanitize_collapses_traversal(): void {
+                $out = LogPathValidator::sanitize_allowlist( array( '/var/log/../log/./app.log' ) );
+                $this->assertSame( array( '/var/log/app.log' ), $out['clean'] );
         }
 
-        public function test_validate_empty_allowlist_rejects(): void {
-                $v = LogPathValidator::validate( $this->tmp_dir . '/app.log', array() );
-                $this->assertFalse( $v['allowed'] );
+        public function test_validate_rejects_symlinked_file(): void {
+                $target   = $this->make_file( 'target.log', "l1" );
+                $link     = $this->tmp_dir . '/link.log';
+                if ( ! @symlink( $target, $link ) ) {
+                        $this->markTestSkipped( 'symlink not supported' );
+                }
+                $out = LogPathValidator::validate( $link, array( $link ) );
+                $this->assertFalse( $out['allowed'] );
         }
 
-        /** traversal: مسیر داخل allowlist ولی با پیمایش به بیرون. */
-        public function test_traversal_attempt_rejected(): void {
-                $allow = LogPathValidator::sanitize_allowlist( array( $this->tmp_dir . '/app.log' ) );
-                $v = LogPathValidator::validate( $this->tmp_dir . '/sub/../app.log', $allow['clean'] );
-                // پس از realpath به فایل مجاز resolve می‌شود و مجاز است (رفتار درست).
-                $this->assertTrue( $v['allowed'] );
-                // ولی پیمایش به فایل غیرمجاز رد می‌شود:
-                file_put_contents( $this->tmp_dir . '/sub/deep.log', 'x' );
-                $v2 = LogPathValidator::validate( $this->tmp_dir . '/sub/deep.log', $allow['clean'] );
-                $this->assertFalse( $v2['allowed'] );
+        public function test_validate_rejects_sensitive_filenames_even_if_allowlisted(): void {
+                foreach ( array( 'wp-config.php', '.env', 'id_rsa', 'server.key', 'cert.pem', 'backup.p12' ) as $name ) {
+                        $path = $this->make_file( $name, 'x' );
+                        $out  = LogPathValidator::validate( $path, array( $this->tmp_dir ) );
+                        $this->assertFalse( $out['allowed'], "{$name} must never be readable" );
+                }
         }
 
-        public function test_huge_file_reports_size_but_allows_tail(): void {
-                $allow = array( $this->tmp_dir . '/huge.log' );
-                $v = LogPathValidator::validate( $this->tmp_dir . '/huge.log', $allow );
-                $this->assertTrue( $v['allowed'] );
-                $this->assertGreaterThan( LogPathValidator::MAX_FILE_SIZE, $v['size'] );
+        public function test_validate_rejects_empty_allowlist_and_empty_path(): void {
+                $this->assertFalse( LogPathValidator::validate( '/var/log/x.log', array() )['allowed'] );
+                $this->assertFalse( LogPathValidator::validate( '', array( '/var/log' ) )['allowed'] );
         }
 
-        public function test_tail_returns_last_lines_only(): void {
-                $lines = LogPathValidator::tail( $this->tmp_dir . '/app.log', 10 );
-                $this->assertCount( 10, $lines );
-                // آخرین خط همان است که نوشتیم (چون همه یکسان‌اند فقط تعداد معتبر است).
+        public function test_validate_missing_path_rejected(): void {
+                $this->assertFalse( LogPathValidator::validate( '/definitely/not/here.log', array( '/definitely' ) )['allowed'] );
         }
+}
 
-        public function test_tail_unreadable_returns_empty(): void {
-                $this->assertSame( array(), LogPathValidator::tail( $this->tmp_dir . '/missing.log' ) );
-        }
-
-        /** فایل بدون newline (یک خط بلند). */
-        public function test_tail_single_line_no_newline(): void {
-                $file = $this->tmp_dir . '/oneline.log';
-                file_put_contents( $file, 'single line without newline' );
-                $lines = LogPathValidator::tail( $file, 10 );
-                $this->assertSame( array( 'single line without newline' ), $lines );
-                @unlink( $file );
-        }
+/** هلپر کوچک محیط. */
+function is_windows_like(): bool {
+        return '\\' === DIRECTORY_SEPARATOR;
 }

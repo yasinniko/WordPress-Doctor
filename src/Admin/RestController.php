@@ -329,8 +329,8 @@ final class RestController {
                 exit;
         }
 
-        /** CSV با محافظت Formula Injection (=, +, -, @, TAB). */
-        private function findings_csv( array $findings, array $scan ): string {
+        /** CSV با محافظت Formula Injection (=, +, -, @, TAB, CR) — عمومی برای تست پذیرش امنیتی. */
+        public function findings_csv( array $findings, array $scan ): string {
                 $rows   = array();
                 $rows[] = array( 'شناسه قاعده', 'نسخه', 'شدت', 'اطمینان', 'طبقه‌بندی', 'عنوان', 'مقدار واقعی', 'آستانه', 'وضعیت', 'توضیح' );
                 foreach ( $findings as $f ) {
@@ -354,8 +354,14 @@ final class RestController {
                         $cells = array();
                         foreach ( $row as $cell ) {
                                 $cell = (string) $cell;
-                                // محافظت CSV Formula Injection.
-                                if ( isset( $cell[0] ) && in_array( $cell[0], array( '=', '+', '-', '@', "\t", "\r" ), true ) ) {
+                                // محافظت CSV Formula Injection: بایت اول خام (TAB/CR)
+                                // و اولین کاراکتر پس از فاصله‌ها (=, +, -, @) هر دو بررسی می‌شوند
+                                // تا فاصله/سطر جدید ابتدایی دور زده نشود.
+                                $first_raw     = isset( $cell[0] ) ? $cell[0] : '';
+                                $trimmed_first = '' !== trim( $cell ) ? ltrim( $cell )[0] : '';
+                                $danger        = in_array( $first_raw, array( "\t", "\r" ), true )
+                                        || in_array( $trimmed_first, array( '=', '+', '-', '@' ), true );
+                                if ( $danger ) {
                                         $cell = "'" . $cell;
                                 }
                                 $cells[] = '"' . str_replace( '"', '""', $cell ) . '"';

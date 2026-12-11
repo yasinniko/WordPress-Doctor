@@ -145,6 +145,116 @@ if ( ! function_exists( 'wp_delete_user' ) ) {
 ${'R'}::assert( (bool) wp_delete_user( $viewer_id ), 'wp_delete_user برای viewer اجرا شد' );
 ${'R'}::assert( false === get_userdata( $viewer_id ) || ! get_userdata( $viewer_id )->exists(), 'کاربر viewer تست حذف شد' );
 
+${'R'}::section( 'S9. CSV Formula Injection — خروجی واقعی export با همهٔ بردارها (=, +, -, @, TAB, CR)' );
+{
+        $rc   = new RestController();
+        $vals = array( '=SUM(A1:A9)', '+1|cmd', '-2+3|calc', '@Webservice|x', "\tTAB-inj", "\rCR-inj", ' =SPACED-INJECT(1)', 'متن معمولی' );
+        $fake = array();
+        foreach ( $vals as $i => $v ) {
+                $fake[] = \WpDoctor\Domain\Finding::from_array( array(
+                        'rule_id'    => 'R-TEST-CSV',
+                        'rule_version' => '1.0.0',
+                        'severity'   => 'info',
+                        'classification' => 'informational',
+                        'confidence' => 'low',
+                        'title_fa'   => 'تست CSV',
+                        'actual'     => $v,
+                        'explanation_fa' => 'x',
+                        'dedup_key'  => 'csv-' . $i,
+                ) );
+        }
+        $csv = $rc->findings_csv( $fake, array( 'id' => 999999, 'status' => 'completed', 'wp_version' => '6.8.3', 'php_version' => PHP_VERSION, 'created_gmt' => gmdate( 'c' ) ) );
+        foreach ( $vals as $i => $v ) {
+                if ( 'متن معمولی' === $v ) {
+                        continue;
+                }
+                // سلول‌های خطرناک باید با ' پیشوند بگیرند و به‌صورت فرمول قابل اجرا نباشند.
+                $inj = false !== strpos( $csv, '="' ) ? true : false; // ساختار همهٔ سلول‌ها با " شروع می‌شود.
+                // بررسی مستقیم: مقدار خام بدون پیشوند ' نباید در ابتدای سلول باشد.
+                $pattern = '/"' . preg_quote( $v, '/' ) . '"/u';
+                ${'R'}::assert( 0 === preg_match( $pattern, $csv ), "بردار #{$i} بدون پیشوند امن در CSV نیست" );
+        }
+        ${'R'}::assert( false !== strpos( $csv, "'=SUM(A1:A9)" ), 'پیشوند امن روی = اعمال شد' );
+        ${'R'}::assert( false !== strpos( $csv, 'متن معمولی' ), 'متن معمولی دست‌نخورده ماند (بدون over-escape)' );
+}
+
+${'R'}::section( 'S10. شکار نشت fixture حساس در کل جریان اسکن → دیتابیس/REST/CSV' );
+{
+        $SECRET = 'WPDSEC-E2E-LeakMe-77f3c9a1b2d8e4f6';
+        $log_path = WP_CONTENT_DIR . '/wpdt-sec-fixture.log';
+        $lines = array();
+        for ( $i = 0; $i < 15; ++$i ) {
+                $lines[] = '[10-Dec-2026 10:0' . ( $i % 10 ) . ':00 UTC] PHP Warning:  call failed with token=' . $SECRET . ' at /var/www/x/y.php';
+        }
+        file_put_contents( $log_path, implode( "\n", $lines ) );
+        ( new SettingsRepository() )->update( array(
+                'log_analysis_enabled' => true,
+                'log_allowlist'        => array( $log_path ),
+                'log_tail_lines'       => 50,
+        ) );
+
+        $coord = new \WpDoctor\Application\ScanCoordinator();
+        $start = $coord->start( array( 'environment', 'database' ), true, false, get_current_user_id() );
+        $scan_id = (int) $start['scan_id'];
+        $g = 0;
+        while ( $g < 30 ) { ++$g; $res = $coord->run_step( $scan_id ); if ( ! empty( $res['done'] ) ) { break; } }
+
+        global $wpdb;
+        $db_leak = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->prefix}wpdt_evidence WHERE data_json LIKE %s", '%' . $SECRET . '%' ) );
+        ${'R'}::assert( 0 === $db_leak, 'secret fixture در جدول شواهد یافت نشد' );
+        $findings_leak = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->prefix}wpdt_findings WHERE data_json LIKE %s", '%' . $SECRET . '%' ) );
+        ${'R'}::assert( 0 === $findings_leak, 'secret fixture در جدول یافته‌ها یافت نشد' );
+
+        // REST: خروجی findings نباید secret را داشته باشد.
+        $_SERVER['HTTP_X_WP_NONCE'] = wp_create_nonce( 'wp_rest' );
+        $req = new WP_REST_Request( 'GET', '/wp-doctor-toolkit/v1/scans/' . $scan_id . '/findings' );
+        $resp = rest_do_request( $req );
+        $rest_leak = false !== strpos( (string) wp_json_encode( $resp->get_data() ), $SECRET );
+        ${'R'}::assert( ! $rest_leak, 'secret fixture در پاسخ REST نبود' );
+
+        // CSV: خروجی واقعی export ایمن است.
+        $rc2 = new RestController();
+        $findings = ( new FindingsRepository() )->for_scan( $scan_id );
+        $csv_out = $rc2->findings_csv( $findings, array( 'id' => $scan_id, 'status' => 'completed', 'wp_version' => '6.8.3', 'php_version' => PHP_VERSION, 'created_gmt' => gmdate( 'c' ) ) );
+        ${'R'}::assert( false === strpos( $csv_out, $SECRET ), 'secret fixture در CSV نبود' );
+
+        @unlink( $log_path );
+        ( new SettingsRepository() )->update( array( 'log_analysis_enabled' => false, 'log_allowlist' => array() ) );
+}
+
+${'R'}::section( 'S11. سیاست سرکوب: دامنه و انقضا' );
+{
+        $fr = new FindingsRepository();
+        $fr->suppress( 'R-TEST-SUPPRESS', 'test-key-1', 'دلیل تست', 90 );
+        $registry = get_option( 'wpdt_fp_registry', array() );
+        $entry = $registry[ md5( 'R-TEST-SUPPRESS|test-key-1' ) ] ?? array();
+        ${'R'}::assert( ! empty( $entry['reason'] ) && ! empty( $entry['at'] ) && ! empty( $entry['scope'] ) && ! empty( $entry['expires_gmt'] ), 'سرکوب دارای reason/زمان/دامنه/انقضاست' );
+        // انقضای گذشته → در registry معتبر اعمال نمی‌شود.
+        $expired = $registry;
+        $expired[ md5( 'R-TEST-SUPPRESS|expired' ) ] = array(
+                'rule_id' => 'R-TEST-SUPPRESS', 'dedup_key' => 'expired',
+                'reason' => 'x', 'at' => gmdate( 'c', time() - 100 * DAY_IN_SECONDS ),
+                'scope' => 'rule+dedup', 'expires_gmt' => gmdate( 'Y-m-d H:i:s', time() - DAY_IN_SECONDS ),
+        );
+        update_option( 'wpdt_fp_registry', $expired, false );
+        $valid = $fr->suppression_registry();
+        ${'R'}::assert( ! isset( $valid[ md5( 'R-TEST-SUPPRESS|expired' ) ] ), 'سرکوب منقضی‌شده در ارزیابی بعدی اعمال نمی‌شود' );
+        ${'R'}::assert( isset( $valid[ md5( 'R-TEST-SUPPRESS|test-key-1' ) ] ), 'سرکوب معتبر باقی است' );
+        $fr->unsuppress( 'R-TEST-SUPPRESS', 'test-key-1' );
+        $after = get_option( 'wpdt_fp_registry', array() );
+        ${'R'}::assert( ! isset( $after[ md5( 'R-TEST-SUPPRESS|test-key-1' ) ] ), 'unsuppress سیاست را حذف کرد' );
+}
+
+${'R'}::section( 'S12. خروجی export بدون احراز هویت → رد' );
+{
+        wp_set_current_user( 0 );
+        unset( $_SERVER['HTTP_X_WP_NONCE'] );
+        $req = new WP_REST_Request( 'GET', '/wp-doctor-toolkit/v1/scans/1/export' );
+        $resp = rest_do_request( $req );
+        ${'R'}::assert( in_array( $resp->get_status(), array( 401, 403 ), true ), 'export مهمان → 401/403' );
+        wp_set_current_user( 1 );
+}
+
 ${'R'}::section( 'خلاصه' );
 $summary = array(
         'passed' => WpdtSecurityRunner::$passed,

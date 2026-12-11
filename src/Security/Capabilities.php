@@ -32,7 +32,7 @@ final class Capabilities {
 		if ( null === get_role( self::REPORT_VIEWER_ROLE ) ) {
 			add_role(
 				self::REPORT_VIEWER_ROLE,
-				'مشاهده‌گر گزارش وردپرس‌پزشک',
+				__('مشاهده‌گر گزارش وردپرس‌پزشک', 'wp-doctor-toolkit'),
 				array(
 					self::VIEW_REPORTS       => true,
 					'read'                   => true,
@@ -65,10 +65,10 @@ final class Capabilities {
 	/** جدول نقش/قابلیت برای مستندات threat model. */
 	public static function matrix(): array {
 		return array(
-			array( 'administrator', 'بله', 'بله', 'همهٔ عملیات اسکن/تنظیمات/گزارش/حذف' ),
-			array( 'wpdt_report_viewer', 'خیر', 'بله', 'مشاهدهٔ داشبورد، یافته‌ها، شواهد redact‌شده، گزارش و خروجی' ),
-			array( 'editor و پایین‌تر', 'خیر', 'خیر', 'هیچ دسترسی؛ منو و REST برای این نقش‌ها پنهان است' ),
-			array( 'کاربر مهمان / عمومی', 'خیر', 'خیر', 'هیچ endpoint دسترسی ندارد؛ nonce و permission callback' ),
+			array( 'administrator', __('بله', 'wp-doctor-toolkit'), __('بله', 'wp-doctor-toolkit'), __('همهٔ عملیات اسکن/تنظیمات/گزارش/حذف', 'wp-doctor-toolkit') ),
+			array( 'wpdt_report_viewer', __('خیر', 'wp-doctor-toolkit'), __('بله', 'wp-doctor-toolkit'), __('مشاهدهٔ داشبورد، یافته‌ها، شواهد redact‌شده، گزارش و خروجی', 'wp-doctor-toolkit') ),
+			array( __('editor و پایین‌تر', 'wp-doctor-toolkit'), __('خیر', 'wp-doctor-toolkit'), __('خیر', 'wp-doctor-toolkit'), __('هیچ دسترسی؛ منو و REST برای این نقش‌ها پنهان است', 'wp-doctor-toolkit') ),
+			array( __('کاربر مهمان / عمومی', 'wp-doctor-toolkit'), __('خیر', 'wp-doctor-toolkit'), __('خیر', 'wp-doctor-toolkit'), __('هیچ endpoint دسترسی ندارد؛ nonce و permission callback', 'wp-doctor-toolkit') ),
 		);
 	}
 }

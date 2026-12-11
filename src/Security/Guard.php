@@ -22,10 +22,10 @@ final class Guard {
 	 */
 	public static function check( string $capability, string $action ): array {
 		if ( ! is_user_logged_in() ) {
-			return self::deny( 'rest_forbidden', 'برای این عملیات باید وارد حساب کاربری شوید.' );
+			return self::deny( 'rest_forbidden', __('برای این عملیات باید وارد حساب کاربری شوید.', 'wp-doctor-toolkit') );
 		}
 		if ( ! current_user_can( $capability ) ) {
-			return self::deny( 'wpdt_forbidden', 'دسترسی لازم برای این عملیات را ندارید.' );
+			return self::deny( 'wpdt_forbidden', __('دسترسی لازم برای این عملیات را ندارید.', 'wp-doctor-toolkit') );
 		}
 		$nonce = '';
 		if ( isset( $_SERVER['HTTP_X_WP_NONCE'] ) && is_string( $_SERVER['HTTP_X_WP_NONCE'] ) ) {
@@ -34,7 +34,7 @@ final class Guard {
 			$nonce = sanitize_text_field( wp_unslash( $_REQUEST['_wpnonce'] ) );
 		}
 		if ( '' === $nonce || ! wp_verify_nonce( $nonce, $action ) ) {
-			return self::deny( 'wpdt_invalid_nonce', 'نشست شما منقضی شده است؛ صفحه را تازه‌سازی کنید و دوباره تلاش کنید.' );
+			return self::deny( 'wpdt_invalid_nonce', __('نشست شما منقضی شده است؛ صفحه را تازه‌سازی کنید و دوباره تلاش کنید.', 'wp-doctor-toolkit') );
 		}
 		return array( 'ok' => true, 'code' => null, 'message_fa' => null );
 	}

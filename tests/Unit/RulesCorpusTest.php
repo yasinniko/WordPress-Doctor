@@ -87,14 +87,16 @@ final class RulesCorpusTest extends TestCase {
         /** اندازه‌گیری ناقص: lower-bound → probable نه confirmed. */
         public function test_autoload_incomplete_measurement_is_probable(): void {
                 $rule = new AutoloadSizeRule();
-                $ev   = array( self::ev( 'database', 'bounded_batch', array(
-                        'autoload_size_approx' => 1800000,
+                $ev   = array( self::ev( 'database', 'bounded_single_pass', array(
+                        'autoload_size_bytes' => 1800000,
                         'measurement_complete' => false,
                 ), array( 'coverage' => 0.4 ) ) );
                 $f = $rule->evaluate( $ev, self::settings() );
                 $this->assertNotNull( $f );
                 $this->assertSame( Finding::CLS_PROBABLE, $f->classification() );
-                $this->assertStringContainsString( 'تقریبی', $f->explanation_fa() );
+                // اندازه‌گیری ناقص باید در metadata محدودیت‌ها ثبت شود (lower bound).
+                $this->assertNotEmpty( $f->limitations() );
+                $this->assertContains( 'اندازه‌گیری ناقص است؛ عدد گزارش‌شده lower bound است.', $f->limitations() );
         }
 
         public function test_autoload_unknown_is_insufficient(): void {

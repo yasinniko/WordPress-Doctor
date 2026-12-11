@@ -3,7 +3,7 @@
  * Plugin Name:       وردپرس‌پزشک (wp-doctor-toolkit)
  * Plugin URI:       https://example.invalid/wp-doctor-toolkit
  * Description:       ابزار تشخیص شواهد‌محور برای طراحان و مدیران سایت وردپرسی: مشکلات را با شدت، اطمینان و راهکار کم‌خطر توضیح می‌دهد. بدون تغییر خودکار، بدون تماس بیرونی.
- * Version:           1.0.0-rc.1
+ * Version:           1.0.0-rc.2-dev
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            وردپرس‌پزشک
@@ -24,7 +24,7 @@
 defined( 'ABSPATH' ) || exit;
 
 // شناسه‌های ثابت افزونه.
-define( 'WPDT_VERSION', '1.0.0-rc.1' );
+define( 'WPDT_VERSION', '1.0.0-rc.2-dev' );
 define( 'WPDT_FILE', __FILE__ );
 define( 'WPDT_DIR', plugin_dir_path( __FILE__ ) );
 define( 'WPDT_URL', plugin_dir_url( __FILE__ ) );

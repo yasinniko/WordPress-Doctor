@@ -27,8 +27,8 @@ final class Menu {
 		}
 
 		add_menu_page(
-			'وردپرس‌پزشک',
-			'وردپرس‌پزشک',
+			__('وردپرس‌پزشک', 'wp-doctor-toolkit'),
+			__('وردپرس‌پزشک', 'wp-doctor-toolkit'),
 			Capabilities::VIEW_REPORTS,
 			self::SLUG,
 			array( \WpDoctor\Admin\Pages\DashboardPage::class, 'render' ),
@@ -37,8 +37,8 @@ final class Menu {
 
 		add_submenu_page(
 			self::SLUG,
-			'داشبورد',
-			'داشبورد',
+			__('داشبورد', 'wp-doctor-toolkit'),
+			__('داشبورد', 'wp-doctor-toolkit'),
 			Capabilities::VIEW_REPORTS,
 			self::SLUG,
 			array( \WpDoctor\Admin\Pages\DashboardPage::class, 'render' )
@@ -46,8 +46,8 @@ final class Menu {
 
 		add_submenu_page(
 			self::SLUG,
-			'اسکن و تشخیص',
-			'اسکن و تشخیص',
+			__('اسکن و تشخیص', 'wp-doctor-toolkit'),
+			__('اسکن و تشخیص', 'wp-doctor-toolkit'),
 			Capabilities::RUN_SCAN,
 			self::SLUG . '-scan',
 			array( \WpDoctor\Admin\Pages\ScanPage::class, 'render' )
@@ -55,8 +55,8 @@ final class Menu {
 
 		add_submenu_page(
 			self::SLUG,
-			'یافته‌ها',
-			'یافته‌ها',
+			__('یافته‌ها', 'wp-doctor-toolkit'),
+			__('یافته‌ها', 'wp-doctor-toolkit'),
 			Capabilities::VIEW_REPORTS,
 			self::SLUG . '-findings',
 			array( \WpDoctor\Admin\Pages\FindingsPage::class, 'render' )
@@ -64,8 +64,8 @@ final class Menu {
 
 		add_submenu_page(
 			self::SLUG,
-			'شواهد',
-			'شواهد',
+			__('شواهد', 'wp-doctor-toolkit'),
+			__('شواهد', 'wp-doctor-toolkit'),
 			Capabilities::VIEW_REPORTS,
 			self::SLUG . '-evidence',
 			array( \WpDoctor\Admin\Pages\EvidencePage::class, 'render' )
@@ -73,8 +73,8 @@ final class Menu {
 
 		add_submenu_page(
 			self::SLUG,
-			'تصاویر لحظه‌ای',
-			'تصاویر لحظه‌ای',
+			__('تصاویر لحظه‌ای', 'wp-doctor-toolkit'),
+			__('تصاویر لحظه‌ای', 'wp-doctor-toolkit'),
 			Capabilities::RUN_SCAN,
 			self::SLUG . '-snapshots',
 			array( \WpDoctor\Admin\Pages\SnapshotsPage::class, 'render' )
@@ -82,8 +82,8 @@ final class Menu {
 
 		add_submenu_page(
 			self::SLUG,
-			'گزارش',
-			'گزارش',
+			__('گزارش', 'wp-doctor-toolkit'),
+			__('گزارش', 'wp-doctor-toolkit'),
 			Capabilities::VIEW_REPORTS,
 			self::SLUG . '-report',
 			array( \WpDoctor\Admin\Pages\ReportPage::class, 'render' )
@@ -91,8 +91,8 @@ final class Menu {
 
 		add_submenu_page(
 			self::SLUG,
-			'تنظیمات',
-			'تنظیمات',
+			__('تنظیمات', 'wp-doctor-toolkit'),
+			__('تنظیمات', 'wp-doctor-toolkit'),
 			Capabilities::RUN_SCAN,
 			self::SLUG . '-settings',
 			array( \WpDoctor\Admin\Pages\SettingsPage::class, 'render' )

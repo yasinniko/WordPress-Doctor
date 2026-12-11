@@ -1,26 +1,132 @@
-# Copyright (C) 2026 wp-doctor-toolkit
-# This file is distributed under the GPL-2.0-or-later license.
 msgid ""
 msgstr ""
-"Project-Id-Version: wp-doctor-toolkit 1.0.0\n"
+"Project-Id-Version: WordPress Doctor 1.0.0-rc.2-dev\n"
+"Report-Msgid-Bugs-To: https://example.invalid/wordpress-doctor/support\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Language: fa_IR\n"
 
-#: wp-doctor-toolkit.php:50
+msgid ""
+msgstr ""
+
+msgid "editor و پایین‌تر"
+msgstr "editor و پایین‌تر"
+
+msgid "اجرا نشد"
+msgstr "اجرا نشد"
+
+msgid "اسکن و تشخیص"
+msgstr "اسکن و تشخیص"
+
 msgid "افزونه «وردپرس‌پزشک» به PHP نسخه ۷.۴ یا بالاتر نیاز دارد؛ نسخهٔ فعلی سرور شما %s است. لطفاً با میزبان خود تماس بگیرید."
 msgstr "افزونه «وردپرس‌پزشک» به PHP نسخه ۷.۴ یا بالاتر نیاز دارد؛ نسخهٔ فعلی سرور شما %s است. لطفاً با میزبان خود تماس بگیرید."
 
-#: wp-doctor-toolkit.php:54
 msgid "افزونه «وردپرس‌پزشک» به وردپرس نسخهٔ ۶.۰ یا بالاتر نیاز دارد؛ نسخهٔ فعلی شما %s است. لطفاً وردپرس را به‌روزرسانی کنید."
 msgstr "افزونه «وردپرس‌پزشک» به وردپرس نسخهٔ ۶.۰ یا بالاتر نیاز دارد؛ نسخهٔ فعلی شما %s است. لطفاً وردپرس را به‌روزرسانی کنید."
 
-#: wp-doctor-toolkit.php:60
+msgid "افزونه‌ها و قالب‌ها"
+msgstr "افزونه‌ها و قالب‌ها"
+
+msgid "برای این عملیات باید وارد حساب کاربری شوید."
+msgstr "برای این عملیات باید وارد حساب کاربری شوید."
+
+msgid "بله"
+msgstr "بله"
+
 msgid "تا رفع این ناسازگاری، هیچ قابلیتی از افزونه فعال نمی‌شود و تأثیری روی سایت ندارد."
 msgstr "تا رفع این ناسازگاری، هیچ قابلیتی از افزونه فعال نمی‌شود و تأثیری روی سایت ندارد."
 
-#: wp-doctor-toolkit.php:58
+msgid "تصاویر لحظه‌ای"
+msgstr "تصاویر لحظه‌ای"
+
+msgid "تنظیمات"
+msgstr "تنظیمات"
+
+msgid "خطا"
+msgstr "خطا"
+
+msgid "خیر"
+msgstr "خیر"
+
+msgid "داشبورد"
+msgstr "داشبورد"
+
+msgid "در حال اجرا"
+msgstr "در حال اجرا"
+
+msgid "در صف"
+msgstr "در صف"
+
+msgid "دسترسی لازم برای این عملیات را ندارید."
+msgstr "دسترسی لازم برای این عملیات را ندارید."
+
+msgid "دیتابیس"
+msgstr "دیتابیس"
+
+msgid "شواهد"
+msgstr "شواهد"
+
+msgid "شواهد ناکافی"
+msgstr "شواهد ناکافی"
+
+msgid "لغو شد"
+msgstr "لغو شد"
+
+msgid "محیط و PHP"
+msgstr "محیط و PHP"
+
+msgid "مشاهدهٔ داشبورد، یافته‌ها، شواهد redact‌شده، گزارش و خروجی"
+msgstr "مشاهدهٔ داشبورد، یافته‌ها، شواهد redact‌شده، گزارش و خروجی"
+
+msgid "مشاهده‌گر گزارش وردپرس‌پزشک"
+msgstr "مشاهده‌گر گزارش وردپرس‌پزشک"
+
+msgid "موجود"
+msgstr "موجود"
+
+msgid "ناقص (با خطا در بخشی از گام‌ها)"
+msgstr "ناقص (با خطا در بخشی از گام‌ها)"
+
+msgid "نامعلوم"
+msgstr "نامعلوم"
+
+msgid "ناموفق"
+msgstr "ناموفق"
+
+msgid "نشست شما منقضی شده است؛ صفحه را تازه‌سازی کنید و دوباره تلاش کنید."
+msgstr "نشست شما منقضی شده است؛ صفحه را تازه‌سازی کنید و دوباره تلاش کنید."
+
+msgid "همهٔ عملیات اسکن/تنظیمات/گزارش/حذف"
+msgstr "همهٔ عملیات اسکن/تنظیمات/گزارش/حذف"
+
+msgid "هیچ endpoint دسترسی ندارد؛ nonce و permission callback"
+msgstr "هیچ endpoint دسترسی ندارد؛ nonce و permission callback"
+
+msgid "هیچ دسترسی؛ منو و REST برای این نقش‌ها پنهان است"
+msgstr "هیچ دسترسی؛ منو و REST برای این نقش‌ها پنهان است"
+
+msgid "وردپرس‌پزشک"
+msgstr "وردپرس‌پزشک"
+
 msgid "وردپرس‌پزشک: محیط با الزامات افزونه سازگار نیست"
 msgstr "وردپرس‌پزشک: محیط با الزامات افزونه سازگار نیست"
+
+msgid "ووکامرس"
+msgstr "ووکامرس"
+
+msgid "کاربر مهمان / عمومی"
+msgstr "کاربر مهمان / عمومی"
+
+msgid "کامل شد"
+msgstr "کامل شد"
+
+msgid "کرون و Action Scheduler"
+msgstr "کرون و Action Scheduler"
+
+msgid "گزارش"
+msgstr "گزارش"
+
+msgid "یافته‌ها"
+msgstr "یافته‌ها"
 

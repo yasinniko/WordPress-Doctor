@@ -1,14 +1,17 @@
 <?php
 /**
- * ScanCoordinator — اجرای مرحله‌به‌مرحلهٔ اسکن با lease، لغو امن و بازیابی.
+ * ScanCoordinator — اجرای مرحله‌به‌مرحلهٔ اسکن با lease/fencing، لغو امن،
+ * بازیابی crash و بودجهٔ تجمعی منابع. (WPD-CORE-001/002 + Phase 6.1, R004)
  *
- * مدل اجرا:
- *  - هر «گام» یک collector است و در یک درخواست HTTP مدیریت‌شده اجرا می‌شود
- *    (بدون درخواست طولانی روی هاست اشتراکی).
- *  - پس از پایان همهٔ گام‌ها، موتور قواعد روی شواهد اجرا و یافته‌ها ذخیره می‌شود.
+ * مدل اجرا (هاست اشتراکی):
+ *  - هر «گام» یک collector است و در یک درخواست HTTP مدیریت‌شده اجرا می‌شود.
  *  - وضعیت‌ها: queued/running/completed/partial/failed/cancelled + reason.
- *  - lease با انقضا برای بازیابی پس از قطع وسط کار؛ نبود یک collector
- *    بقیه را از کار نمی‌اندازد (partial با reason).
+ *  - lease با fencing token: نوشتن وضعیت/گام فقط با مالکیت معتبر؛ worker
+ *    منقضی‌شده پس از واگذاری lease دیگر هیچ داده یا وضعیتی ثبت نمی‌کند.
+ *  - نهایی‌سازی (اجرای قواعد) فقط زیر lease انجام می‌شود؛ دو مرورگر موازی
+ *    هرگز یافتهٔ تکراری تولید نمی‌کنند (save_all جایگزین‌کننده + CAS).
+ *  - شکست یک Collector => partial با reason؛ بقیهٔ گام‌های سبک ادامه می‌یابند.
+ *  - بودجهٔ تجمعی: نزدیک سقف، گام سنگین جدید متوقف و partial ثبت می‌شود.
  */
 
 namespace WpDoctor\Application;
@@ -25,6 +28,7 @@ use WpDoctor\Infrastructure\FindingsRepository;
 use WpDoctor\Infrastructure\Migrations;
 use WpDoctor\Infrastructure\ScansRepository;
 use WpDoctor\Infrastructure\SettingsRepository;
+use WpDoctor\Security\Redactor;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -41,19 +45,15 @@ final class ScanCoordinator {
                 ?FindingsRepository $findings = null,
                 ?SettingsRepository $settings = null
         ) {
-                $this->scans        = $scans ?? new ScansRepository();
-                $this->evidence     = $evidence ?? new EvidenceStore();
+                $this->scans         = $scans ?? new ScansRepository();
+                $this->evidence      = $evidence ?? new EvidenceStore();
                 $this->findings_repo = $findings ?? new FindingsRepository();
-                $this->settings    = $settings ?? new SettingsRepository();
+                $this->settings      = $settings ?? new SettingsRepository();
         }
 
         /**
-         * آغاز اسکن جدید.
-         *
-         * @param array $collector_ids شناسه‌های درخواستی
-         * @param int   $user_id
-         * @return array {ok: bool, scan_id: int, message_fa: string|null, warnings: string[]}
-         */
+         * آغاز اسکن جدید — ایجاد رکورد اتمیک (بدون امکان دو اسکن فعال).
+                 */
         public function start( array $collector_ids, bool $with_log_analysis, bool $with_query_sampling, int $user_id ): array {
                 // فقط شناسه‌های معتبر.
                 $collector_ids = array_values( array_intersect( Scope::all_ids(), $collector_ids ) );
@@ -80,27 +80,25 @@ final class ScanCoordinator {
                         return array( 'ok' => false, 'scan_id' => 0, 'message_fa' => 'هیچ بخش قابل اجرایی برای اسکن در این محیط وجود ندارد.', 'warnings' => $warnings );
                 }
 
-                // جلوگیری از اسکن همزمان: اگر اسکن فعال دیگری هست، رد می‌شود.
-                $last = $this->scans->get_last();
-                if ( $last && in_array( $last['status'], array( ScansRepository::ST_QUEUED, ScansRepository::ST_RUNNING ), true ) ) {
-                        $stale = $this->scans->find_stale_running();
-                        $is_stale = false;
-                        foreach ( $stale as $s ) {
-                                if ( (int) $s['id'] === (int) $last['id'] ) {
-                                        $is_stale = true;
-                                        break;
-                                }
-                        }
-                        if ( ! $is_stale ) {
-                                return array( 'ok' => false, 'scan_id' => 0, 'message_fa' => 'یک اسکن دیگر در حال اجراست. لطفاً تا پایان آن صبر کنید یا آن را لغو کنید.', 'warnings' => array() );
-                        }
-                        // بازیابی: اسکن stale قبلی ناموفق علامت می‌خورد.
-                        $this->scans->set_status( (int) $last['id'], ScansRepository::ST_FAILED, 'lease منقضی شد و اسکن بازیابی شد (recover)' );
+                // بازیابی اسکن‌های stale قبل از ایجاد (اگر lease منقضی شده باشد).
+                foreach ( $this->scans->find_stale_running() as $stale ) {
+                        $this->scans->set_status_cas(
+                                (int) $stale['id'],
+                                ScansRepository::ST_FAILED,
+                                array( ScansRepository::ST_QUEUED, ScansRepository::ST_RUNNING ),
+                                'lease منقضی شد و اسکن بازیابی شد (recover)'
+                        );
                 }
 
+                // ایجاد اتمیک — اگر اسکن فعالی هست، ردیف ساخته نمی‌شود.
                 $scan_id = $this->scans->create( $available, $with_query_sampling, $with_log_analysis, $user_id );
                 if ( 0 === $scan_id ) {
-                        return array( 'ok' => false, 'scan_id' => 0, 'message_fa' => 'ایجاد رکورد اسکن در دیتابیس ناموفق بود.', 'warnings' => array() );
+                        return array(
+                                'ok'        => false,
+                                'scan_id'   => 0,
+                                'message_fa' => 'ایجاد رکورد اسکن ممکن نشد (اسکن فعال دیگری وجود دارد یا دیتابیس خطا داد).',
+                                'warnings'  => array(),
+                        );
                 }
 
                 Migrations::log( sprintf( 'scan %d started by user %d with %d collectors', $scan_id, $user_id, count( $available ) ) );
@@ -110,9 +108,7 @@ final class ScanCoordinator {
 
         /**
          * اجرای یک گام از اسکن. مرورگر این متد را به‌صورت مرحله‌ای صدا می‌زند.
-         *
-         * @return array اطلاعات وضعیت برای UI (پیشرفت، گام بعدی، پیام‌ها)
-         */
+                 */
         public function run_step( int $scan_id ): array {
                 $scan = $this->scans->get( $scan_id );
                 if ( null === $scan ) {
@@ -120,62 +116,105 @@ final class ScanCoordinator {
                 }
 
                 // اسکن‌های پایانیافته: فقط وضعیت.
-                if ( in_array( $scan['status'], array( ScansRepository::ST_COMPLETED, ScansRepository::ST_PARTIAL, ScansRepository::ST_FAILED, ScansRepository::ST_CANCELLED ), true ) ) {
+                if ( ScansRepository::is_final( (string) $scan['status'] ) ) {
                         return array( 'ok' => true, 'done' => true, 'message_fa' => null, 'progress' => 100, 'status' => $scan['status'] );
                 }
 
-                // لغو: بین گام‌ها امن است؛ گام در حال اجرا نیمه‌کاره نمی‌ماند.
+                // لغو: بین گام‌ها امن است.
                 if ( 1 === (int) $scan['cancel_requested'] ) {
-                        $this->scans->set_status( $scan_id, ScansRepository::ST_CANCELLED, 'درخواست کاربر' );
+                        $this->scans->set_status_cas(
+                                $scan_id,
+                                ScansRepository::ST_CANCELLED,
+                                array( ScansRepository::ST_QUEUED, ScansRepository::ST_RUNNING ),
+                                'درخواست کاربر'
+                        );
                         return array( 'ok' => true, 'done' => true, 'message_fa' => 'اسکن با موفقیت لغو شد.', 'progress' => $this->progress_of( $scan ), 'status' => ScansRepository::ST_CANCELLED );
                 }
 
-                // گام بعدی.
-                $steps = $scan['steps'];
+                // گام بعدی: pending، یا runningِ رهاشده توسط worker منقضی‌شده
+                // (چون ما اکنون lease داریم، running یعنی worker قبلی سقوط کرده).
+                $steps      = $scan['steps'];
                 $next_index = null;
                 foreach ( $steps as $i => $step ) {
-                        if ( 'pending' === $step['status'] ) {
+                        if ( in_array( $step['status'], array( 'pending', 'running' ), true ) ) {
                                 $next_index = $i;
                                 break;
                         }
                 }
 
                 if ( null === $next_index ) {
-                        // همهٔ گام‌ها انجام شده → نهایی‌سازی (اجرای قواعد).
+                        // همهٔ گام‌ها انجام شده → نهایی‌سازی (زیر lease).
                         return $this->finalize( $scan_id, $scan, $steps );
                 }
 
-                // lease.
+                // lease + fencing token.
                 $owner = 'step_' . wp_generate_password( 12, false );
-                if ( ! $this->scans->acquire_lease( $scan_id, $owner ) ) {
-                        return array( 'ok' => true, 'done' => false, 'message_fa' => 'گام قبلی هنوز در حال اجراست؛ لطفاً دوباره تلاش کنید.', 'progress' => $this->progress_of( $scan ), 'status' => ScansRepository::ST_RUNNING );
+                $fence = $this->scans->acquire_lease( $scan_id, $owner );
+                if ( 0 === $fence ) {
+                        return array( 'ok' => true, 'done' => false, 'message_fa' => 'گام دیگری در حال اجراست؛ لطفاً دوباره تلاش کنید.', 'progress' => $this->progress_of( $scan ), 'status' => ScansRepository::ST_RUNNING );
                 }
 
                 try {
                         $cid = (string) $steps[ $next_index ]['id'];
-                        $collector = $this->make_collector( $cid );
-                        $scope    = Scope::from_array( $scan['scope'] );
 
-                        if ( null === $collector ) {
+                        // بازیابی از crash وسط گام: گام running مانده از worker قبلی
+                        // اینجا اتمیک به pending برمی‌گردد و شواهد ناقص آن حذف می‌شود
+                        // (idempotent replace در ادامه انجام می‌شود).
+                        $crashed = 'running' === (string) $steps[ $next_index ]['status'];
+
+                        if ( null === $this->make_collector( $cid ) ) {
                                 $steps[ $next_index ]['status'] = 'skipped';
                                 $steps[ $next_index ]['note']   = 'collector یافت نشد.';
-                                $this->scans->save_steps( $scan_id, $steps, $next_index + 1 );
+                                $this->scans->save_steps( $scan_id, $steps, $next_index + 1, null, $owner );
                                 $this->scans->heartbeat( $scan_id );
                                 return array( 'ok' => true, 'done' => false, 'message_fa' => 'بخش «' . $cid . '» نادیده گرفته شد.', 'progress' => $this->progress_of( $scan, $next_index + 1 ), 'status' => ScansRepository::ST_RUNNING );
                         }
 
-                        $steps[ $next_index ]['status'] = 'running';
-                        $this->scans->save_steps( $scan_id, $steps, $next_index + 1 );
-                        $this->scans->heartbeat( $scan_id );
-
-                        // اجرای واقعی — تمام پرس‌وجوها فقط خواندنی هستند.
-                        $evidences = $collector->collect( $scope );
-                        foreach ( $evidences as $ev ) {
-                                $this->evidence->save( $scan_id, $ev );
+                        // بودجهٔ تجمعی — قبل از آغاز گام سنگین.
+                        $budget = ResourceBudget::from_usage( $scan['budget_used'] );
+                        $budget_check = $budget->can_start_step();
+                        if ( ! $budget_check['ok'] ) {
+                                $steps[ $next_index ]['status'] = 'skipped';
+                                $steps[ $next_index ]['note']   = 'بودجه: ' . $budget_check['reason_fa'];
+                                $this->scans->save_steps( $scan_id, $steps, $next_index + 1, null, $owner );
+                                $this->scans->heartbeat( $scan_id );
+                                Migrations::log( sprintf( 'scan %d collector %s skipped by budget', $scan_id, $cid ) );
+                                return array(
+                                        'ok'         => true,
+                                        'done'       => false,
+                                        'message_fa' => 'بخش «' . $cid . '» به دلیل محدودیت بودجهٔ منابع رد شد؛ سایر گام‌های سبک ادامه می‌یابند.',
+                                        'progress'   => $this->progress_of( $scan, $next_index + 1 ),
+                                        'status'     => ScansRepository::ST_RUNNING,
+                                );
                         }
 
+                        $steps[ $next_index ]['status'] = 'running';
+                        $this->scans->save_steps( $scan_id, $steps, $next_index + 1, null, $owner );
+                        $this->scans->heartbeat( $scan_id );
+
+                        $collector = $this->make_collector( $cid );
+                        $scope     = Scope::from_array( $scan['scope'] );
+                        $t0        = microtime( true );
+
+                        // اجرای واقعی — تمام پرس‌وجوها فقط خواندنی هستند.
+                        // (تکرار پس از crash ایمن است: replace_for_collector)
+                        $evidences = $collector->collect( $scope );
+                        $elapsed   = microtime( true ) - $t0;
+                        if ( $crashed ) {
+                                // شواهد ناقص worker قبلی قبل از درج جدید حذف می‌شود.
+                                $this->evidence->delete_for_collector( $scan_id, $cid );
+                        }
+                        $saved_rows = 0;
+                        foreach ( $evidences as $ev ) {
+                                if ( $this->evidence->save( $scan_id, $ev ) ) {
+                                        ++$saved_rows;
+                                }
+                        }
+                        $this->scans->add_budget_usage( $scan_id, $owner, array( 'wall_time_s' => round( $elapsed, 3 ) ) );
+
                         $steps[ $next_index ]['status'] = 'done';
-                        $this->scans->save_steps( $scan_id, $steps, $next_index + 1, $collector->memory_peak() );
+                        $steps[ $next_index ]['note']   = null;
+                        $this->scans->save_steps( $scan_id, $steps, $next_index + 1, $collector->memory_peak(), $owner );
                         $this->scans->heartbeat( $scan_id );
 
                         $progress = $this->progress_of( $scan, $next_index + 1 );
@@ -186,12 +225,20 @@ final class ScanCoordinator {
                                 'progress'   => $progress,
                                 'status'     => ScansRepository::ST_RUNNING,
                         );
+                } catch ( \WpDoctor\Infrastructure\WpdtLeaseLostException $e ) {
+                        // lease از دست رفت (worker دوم) — بدون نوشتن خارج می‌شویم.
+                        return array( 'ok' => true, 'done' => false, 'message_fa' => 'اجرای این گام به worker دیگری واگذار شد.', 'progress' => $this->progress_of( $scan ), 'status' => ScansRepository::ST_RUNNING );
                 } catch ( \Throwable $e ) {
+                        // شکست Collector => گام failed؛ سایر گام‌ها ادامه می‌یابند (partial).
                         $steps[ $next_index ]['status'] = 'failed';
-                        $steps[ $next_index ]['note']   = substr( $e->getMessage(), 0, 200 );
-                        $this->scans->save_steps( $scan_id, $steps, $next_index + 1 );
+                        $steps[ $next_index ]['note']   = Redactor::sample( $e->getMessage(), 180 );
+                        try {
+                                $this->scans->save_steps( $scan_id, $steps, $next_index + 1, null, $owner );
+                        } catch ( \WpDoctor\Infrastructure\WpdtLeaseLostException $lost ) {
+                                return array( 'ok' => true, 'done' => false, 'message_fa' => 'اجرای این گام به worker دیگری واگذار شد.', 'progress' => $this->progress_of( $scan ), 'status' => ScansRepository::ST_RUNNING );
+                        }
                         $this->scans->heartbeat( $scan_id );
-                        Migrations::log( sprintf( 'scan %d collector %s failed: %s', $scan_id, (string) $steps[ $next_index ]['id'], substr( $e->getMessage(), 0, 120 ) ) );
+                        Migrations::log( sprintf( 'scan %d collector %s failed: %s', $scan_id, (string) $steps[ $next_index ]['id'], Redactor::sample( $e->getMessage(), 120 ) ) );
                         return array(
                                 'ok'         => true,
                                 'done'       => false,
@@ -204,55 +251,99 @@ final class ScanCoordinator {
                 }
         }
 
-        /** نهایی‌سازی: اجرای قواعد و تعیین وضعیت نهایی. */
+        /** نهایی‌سازی: اجرای قواعد و تعیین وضعیت نهایی — فقط زیر lease. */
         private function finalize( int $scan_id, array $scan, array $steps ): array {
-                $evidence_objects = array();
-                foreach ( $this->evidence->for_scan( $scan_id ) as $row ) {
-                        $evidence_objects[] = $row['evidence'];
+                $owner = 'finalize_' . wp_generate_password( 12, false );
+                $fence = $this->scans->acquire_lease( $scan_id, $owner );
+                if ( 0 === $fence ) {
+                        // worker دیگری در حال نهایی‌سازی است.
+                        return array( 'ok' => true, 'done' => true, 'message_fa' => null, 'progress' => 100, 'status' => ScansRepository::ST_RUNNING );
                 }
 
-                $engine   = new RuleEngine();
-                $findings = $engine->evaluate_all( $evidence_objects );
-                $this->findings_repo->save_all( $scan_id, $findings );
-
-                $failed_steps  = 0;
-                $skipped_steps = 0;
-                foreach ( $steps as $step ) {
-                        if ( 'failed' === $step['status'] ) {
-                                ++$failed_steps;
+                try {
+                        // لغو پیش از نهایی‌سازی.
+                        if ( 1 === (int) $scan['cancel_requested'] ) {
+                                $this->scans->set_status_cas( $scan_id, ScansRepository::ST_CANCELLED, array( ScansRepository::ST_QUEUED, ScansRepository::ST_RUNNING ), 'درخواست کاربر', $owner );
+                                return array( 'ok' => true, 'done' => true, 'message_fa' => 'اسکن لغو شد.', 'progress' => $this->progress_of( $scan ), 'status' => ScansRepository::ST_CANCELLED );
                         }
-                        if ( 'skipped' === $step['status'] ) {
-                                ++$skipped_steps;
+
+                        // CAS: فقط اگر هنوز queued/running است نهایی‌سازی می‌کنیم؛
+                        // این از نهایی‌سازی دوبارهٔ worker دیگر جلوگیری می‌کند.
+                        // (اگر CAS شکست بخورد، worker دیگری تمام کرده — وضعیت همان را برمی‌گردانیم.)
+                        $claimed = $this->scans->set_status_cas(
+                                $scan_id,
+                                ScansRepository::ST_RUNNING,
+                                array( ScansRepository::ST_QUEUED, ScansRepository::ST_RUNNING ),
+                                'finalizing',
+                                $owner
+                        );
+                        if ( ! $claimed ) {
+                                return array( 'ok' => true, 'done' => true, 'message_fa' => null, 'progress' => 100, 'status' => (string) $scan['status'] );
                         }
+
+                        $evidence_objects = array();
+                        foreach ( $this->evidence->for_scan( $scan_id ) as $row ) {
+                                $evidence_objects[] = $row['evidence'];
+                        }
+
+                        $engine   = new RuleEngine();
+                        $findings = $engine->evaluate_all( $evidence_objects );
+                        // save_all جایگزین‌کننده است => retry هرگز یافتهٔ تکراری نمی‌سازد.
+                        $this->findings_repo->save_all( $scan_id, $findings );
+
+                        $failed_steps  = 0;
+                        $skipped_steps = 0;
+                        $budget_skips  = 0;
+                        foreach ( $steps as $step ) {
+                                if ( 'failed' === $step['status'] ) {
+                                        ++$failed_steps;
+                                }
+                                if ( 'skipped' === $step['status'] ) {
+                                        ++$skipped_steps;
+                                        if ( false !== strpos( (string) ( $step['note'] ?? '' ), 'بودجه' ) ) {
+                                                ++$budget_skips;
+                                        }
+                                }
+                        }
+
+                        if ( $failed_steps > 0 ) {
+                                $status = ScansRepository::ST_PARTIAL;
+                                $reason = sprintf( '%d بخش با خطا مواجه شد.', $failed_steps );
+                        } elseif ( $budget_skips > 0 ) {
+                                $status = ScansRepository::ST_PARTIAL;
+                                $reason = sprintf( '%d بخش به دلیل محدودیت بودجهٔ منابع اجرا نشد.', $budget_skips );
+                        } elseif ( $skipped_steps > 0 ) {
+                                $status = ScansRepository::ST_PARTIAL;
+                                $reason = sprintf( '%d بخش در این محیط در دسترس نبود.', $skipped_steps );
+                        } else {
+                                $status   = ScansRepository::ST_COMPLETED;
+                                $reason   = null;
+                        }
+
+                        $this->scans->set_status_cas( $scan_id, $status, array( ScansRepository::ST_RUNNING ), $reason, $owner );
+
+                        Migrations::log( sprintf( 'scan %d finalized (%s) with %d findings', $scan_id, $status, count( $findings ) ) );
+
+                        return array(
+                                'ok'              => true,
+                                'done'            => true,
+                                'message_fa'      => 'اسکن کامل شد.',
+                                'progress'         => 100,
+                                'status'          => $status,
+                                'findings_count'  => count( $findings ),
+                        );
+                } finally {
+                        $this->scans->release_lease( $scan_id, $owner );
                 }
-
-                if ( $failed_steps > 0 ) {
-                        $this->scans->set_status( $scan_id, ScansRepository::ST_PARTIAL, sprintf( '%d بخش با خطا مواجه شد.', $failed_steps ) );
-                        $status = ScansRepository::ST_PARTIAL;
-                } else {
-                        $this->scans->set_status( $scan_id, ScansRepository::ST_COMPLETED );
-                        $status = ScansRepository::ST_COMPLETED;
-                }
-
-                Migrations::log( sprintf( 'scan %d finalized (%s) with %d findings', $scan_id, $status, count( $findings ) ) );
-
-                return array(
-                        'ok'         => true,
-                        'done'       => true,
-                        'message_fa' => 'اسکن کامل شد.',
-                        'progress'   => 100,
-                        'status'     => $status,
-                        'findings_count' => count( $findings ),
-                );
         }
 
-        /** درخواست لغو (بین گام‌ها اعمال می‌شود). */
+        /** درخواست لغو (بین گام‌ها و پیش از نهایی‌سازی اعمال می‌شود). */
         public function cancel( int $scan_id ): bool {
                 $scan = $this->scans->get( $scan_id );
                 if ( null === $scan ) {
                         return false;
                 }
-                if ( in_array( $scan['status'], array( ScansRepository::ST_COMPLETED, ScansRepository::ST_PARTIAL, ScansRepository::ST_FAILED, ScansRepository::ST_CANCELLED ), true ) ) {
+                if ( ScansRepository::is_final( (string) $scan['status'] ) ) {
                         return true; // از قبل تمام شده.
                 }
                 $this->scans->request_cancel( $scan_id );
@@ -263,8 +354,14 @@ final class ScanCoordinator {
         public function recover_stale(): int {
                 $count = 0;
                 foreach ( $this->scans->find_stale_running() as $scan ) {
-                        $this->scans->set_status( (int) $scan['id'], ScansRepository::ST_FAILED, 'lease منقضی؛ اسکن بازیابی شد (stale).' );
-                        ++$count;
+                        if ( $this->scans->set_status_cas(
+                                (int) $scan['id'],
+                                ScansRepository::ST_FAILED,
+                                array( ScansRepository::ST_QUEUED, ScansRepository::ST_RUNNING ),
+                                'lease منقضی؛ اسکن بازیابی شد (stale).'
+                        ) ) {
+                                ++$count;
+                        }
                 }
                 return $count;
         }

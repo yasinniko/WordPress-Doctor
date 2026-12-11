@@ -8,6 +8,18 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Language: fa_IR\n"
 
+#: src/Security/Capabilities.php:70
+msgid "editor و پایین‌تر"
+msgstr ""
+
+#: src/Admin/Ui.php:67
+msgid "اجرا نشد"
+msgstr ""
+
+#: src/Admin/Menu.php:49 src/Admin/Menu.php:50
+msgid "اسکن و تشخیص"
+msgstr ""
+
 #: wp-doctor-toolkit.php:50
 msgid "افزونه «وردپرس‌پزشک» به PHP نسخه ۷.۴ یا بالاتر نیاز دارد؛ نسخهٔ فعلی سرور شما %s است. لطفاً با میزبان خود تماس بگیرید."
 msgstr ""
@@ -16,11 +28,143 @@ msgstr ""
 msgid "افزونه «وردپرس‌پزشک» به وردپرس نسخهٔ ۶.۰ یا بالاتر نیاز دارد؛ نسخهٔ فعلی شما %s است. لطفاً وردپرس را به‌روزرسانی کنید."
 msgstr ""
 
+#: src/Admin/Ui.php:96
+msgid "افزونه‌ها و قالب‌ها"
+msgstr ""
+
+#: src/Security/Guard.php:25
+msgid "برای این عملیات باید وارد حساب کاربری شوید."
+msgstr ""
+
+#: src/Security/Capabilities.php:68 src/Security/Capabilities.php:69
+msgid "بله"
+msgstr ""
+
 #: wp-doctor-toolkit.php:60
 msgid "تا رفع این ناسازگاری، هیچ قابلیتی از افزونه فعال نمی‌شود و تأثیری روی سایت ندارد."
 msgstr ""
 
+#: src/Admin/Menu.php:76 src/Admin/Menu.php:77
+msgid "تصاویر لحظه‌ای"
+msgstr ""
+
+#: src/Admin/Menu.php:94 src/Admin/Menu.php:95
+msgid "تنظیمات"
+msgstr ""
+
+#: src/Admin/Ui.php:65
+msgid "خطا"
+msgstr ""
+
+#: src/Security/Capabilities.php:69 src/Security/Capabilities.php:70 src/Security/Capabilities.php:71
+msgid "خیر"
+msgstr ""
+
+#: src/Admin/Menu.php:40 src/Admin/Menu.php:41
+msgid "داشبورد"
+msgstr ""
+
+#: src/Admin/Ui.php:82
+msgid "در حال اجرا"
+msgstr ""
+
+#: src/Admin/Ui.php:81
+msgid "در صف"
+msgstr ""
+
+#: src/Security/Guard.php:28
+msgid "دسترسی لازم برای این عملیات را ندارید."
+msgstr ""
+
+#: src/Admin/Ui.php:95
+msgid "دیتابیس"
+msgstr ""
+
+#: src/Admin/Menu.php:67 src/Admin/Menu.php:68
+msgid "شواهد"
+msgstr ""
+
+#: src/Admin/Ui.php:66
+msgid "شواهد ناکافی"
+msgstr ""
+
+#: src/Admin/Ui.php:86
+msgid "لغو شد"
+msgstr ""
+
+#: src/Admin/Ui.php:94
+msgid "محیط و PHP"
+msgstr ""
+
+#: src/Security/Capabilities.php:69
+msgid "مشاهدهٔ داشبورد، یافته‌ها، شواهد redact‌شده، گزارش و خروجی"
+msgstr ""
+
+#: src/Security/Capabilities.php:35
+msgid "مشاهده‌گر گزارش وردپرس‌پزشک"
+msgstr ""
+
+#: src/Admin/Ui.php:63
+msgid "موجود"
+msgstr ""
+
+#: src/Admin/Ui.php:84
+msgid "ناقص (با خطا در بخشی از گام‌ها)"
+msgstr ""
+
+#: src/Admin/Ui.php:64
+msgid "نامعلوم"
+msgstr ""
+
+#: src/Admin/Ui.php:85
+msgid "ناموفق"
+msgstr ""
+
+#: src/Security/Guard.php:37
+msgid "نشست شما منقضی شده است؛ صفحه را تازه‌سازی کنید و دوباره تلاش کنید."
+msgstr ""
+
+#: src/Security/Capabilities.php:68
+msgid "همهٔ عملیات اسکن/تنظیمات/گزارش/حذف"
+msgstr ""
+
+#: src/Security/Capabilities.php:71
+msgid "هیچ endpoint دسترسی ندارد؛ nonce و permission callback"
+msgstr ""
+
+#: src/Security/Capabilities.php:70
+msgid "هیچ دسترسی؛ منو و REST برای این نقش‌ها پنهان است"
+msgstr ""
+
+#: src/Admin/Menu.php:30 src/Admin/Menu.php:31
+msgid "وردپرس‌پزشک"
+msgstr ""
+
 #: wp-doctor-toolkit.php:58
 msgid "وردپرس‌پزشک: محیط با الزامات افزونه سازگار نیست"
+msgstr ""
+
+#: src/Admin/Ui.php:98
+msgid "ووکامرس"
+msgstr ""
+
+#: src/Security/Capabilities.php:71
+msgid "کاربر مهمان / عمومی"
+msgstr ""
+
+#: src/Admin/Ui.php:83
+msgid "کامل شد"
+msgstr ""
+
+#: src/Admin/Ui.php:97
+msgid "کرون و Action Scheduler"
+msgstr ""
+
+#: src/Admin/Menu.php:85 src/Admin/Menu.php:86
+msgid "گزارش"
+msgstr ""
+
+#: src/Admin/Menu.php:58 src/Admin/Menu.php:59
+msgid "یافته‌ها"
 msgstr ""
 

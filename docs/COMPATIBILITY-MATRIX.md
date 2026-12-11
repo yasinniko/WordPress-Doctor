@@ -10,7 +10,7 @@
 | دیتابیس | SQLite (drop-in رسمی sqlite-database-integration 3.2.0) | **PASS** | کوئری‌ها قابل حمل نوشته شدند؛ همهٔ تست‌ها |
 | مرورگر (E2E) | Chromium (Playwright/agent-browser) | **PASS** | ۸ صفحه دسکتاپ + موبایل، بدون خطای کنسول |
 | WP-CLI | 3.0.1 | **PASS** | eval-file برای Integration/Security |
-| PHPUnit | 10.5.67 | **PASS** | 85 تست/933 assertion |
+| PHPUnit | 10.5.67 | **PASS** | 139 تست/1195 assertion (R004) |
 
 ## ۲. ترکیب‌های اعلام‌شده اما آزموده‌نشده (ادعای سازگاری نداریم)
 
@@ -40,3 +40,22 @@
 ## ۵. توصیهٔ ماتریس انتشار عمومی
 
 پیش از RC عمومی: اجرای همین مجموعهٔ تست روی PHP 7.4/8.1، وردپرس 6.4، MySQL 8 + MariaDB 10.6 واقعی، و ووکامرس 8.5 — این‌ها هنوز **NOT TESTED** هستند.
+
+## ارتقای واقعی rc.1 → R004 (R004)
+
+- روی SQLite (WP 6.8.3): **آزموده شد — PASS (۲۸/۲۸)**: نصب از بستهٔ واقعی
+  rc.1، دادهٔ واقعی (اسکن/یافته/snapshot/تنظیمات/سرکوب)، ارتقا به 1.1.0،
+  حفظ کامل داده، شکست کنترل‌شدهٔ migration بدون افزایش نسخه.
+- روی MySQL/MariaDB: همان مسیر migration را طی می‌کند اما **آزموده نشد**
+  (سرور در محیط موجود نیست). فرمان تکرارپذیر ارزیابی:
+
+```bash
+# پیش‌نیاز: PHP 8.4، wp-cli، وردپرس با MySQL 8 یا MariaDB 10.6
+wp plugin install wp-doctor-toolkit-1.0.0-rc.1.zip --activate
+wp eval-file tests/Migration/run-migration.php phase1   # دادهٔ واقعی
+wp plugin install wp-doctor-toolkit-1.0.0-rc.2-dev.zip --activate  # ارتقا
+wp eval-file tests/Migration/run-migration.php phase2   # اعتبارسنجی
+```
+
+خروجی ماتریس آزمون کامل در `evidence/compatibility/` پس از اجرا تکمیل می‌شود؛
+تا آن زمان گیت G5 باز است (ACCEPTANCE-MATRIX).
